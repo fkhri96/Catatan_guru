@@ -18,31 +18,27 @@ class DatabaseSeeder extends Seeder
             'email'     => 'admin@gmail.com',
             'role'      => 'Admin',
             'password'  => Hash::make('123123123'),
-            'is_tugas'  => false,
         ]);
 
         User::create([
-            'nama'      => 'Fairuz',
-            'email'     => 'fairuz@gmail.com',
-            'role'      => 'Murid',
+            'nama'      => 'marianto',
+            'email'     => 'marianto@gmail.com',
+            'role'      => 'Guru',
             'password'  => Hash::make('123123123'),
-            'is_tugas'  => false,
         ]);
 
         User::create([
-            'nama'      => 'Yanto',
-            'email'     => 'yanto@gmail.com',
-            'role'      => 'Murid',
+            'nama'      => 'oktavia',
+            'email'     => 'oktavia@gmail.com',
+            'role'      => 'Guru',
             'password'  => Hash::make('123123123'),
-            'is_tugas'  => false,
         ]);
 
         User::create([
-            'nama'      => 'budi',
-            'email'     => 'budi@gmail.com',
-            'role'      => 'Murid',
-            'password'  => Hash::make('123123123'),
-            'is_tugas'  => false,
+            'nama'      => 'burhan',
+            'email'     => 'burhan@gmail.com',
+            'role'      => 'Guru',
+            'password'  => Hash::make('123123123')
         ]);
     }
 }

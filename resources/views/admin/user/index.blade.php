@@ -1,4 +1,4 @@
-@extends('layoauts/app')
+@extends('layouts/app')
 
 @section('content')
     <h1 class="h3 mb-4 text-gray-800">
@@ -32,7 +32,6 @@
                             <th>Nama</th>
                             <th>Email</th>
                             <th>Role</th>
-                            <th>Status</th>
                             <th><i class="fas fa-cog"></i></th>
                         </tr>
                     </thead>
@@ -49,13 +48,6 @@
                                     <span class="badge badge-dark">{{ $item->role }}</span>
                                 @else
                                     <span class="badge badge-info">{{ $item->role }}</span>
-                                @endif
-                            </td>
-                            <td class="text-center">
-                                @if ($item->tugas->count() > 0)
-                                    <span class="badge badge-success">Sudah Ditugaskan</span>
-                                @else
-                                    <span class="badge badge-danger">Belum Ditugaskan</span>
                                 @endif
                             </td>
                             <td class="text-center">

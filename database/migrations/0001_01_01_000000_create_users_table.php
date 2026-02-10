@@ -15,9 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('nama');
             $table->string('email');
-            $table->enum('role',['Admin','Murid']);
+            $table->enum('role',['Admin','Guru']);
             $table->string('password');
-            $table->boolean('is_tugas') ->default(false);
             $table->rememberToken();
             $table->timestamps();
         });

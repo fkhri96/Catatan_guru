@@ -21,22 +21,8 @@ class User extends Authenticatable
         'name',
         'email',
         'role',
-        'is_tugas',
         'password',
     ];
-
- public function tugas()
-{
-    return $this->hasMany(Tugas::class);
-}
-
-public function tugasSiswa()
-{
-    return $this->hasMany(TugasSiswa::class);
-}
-
-
-
 
     /**
      * The attributes that should be hidden for serialization.

@@ -12,13 +12,14 @@ use Carbon\Carbon;
 
 class UserController extends Controller
 {
-  public function index()
-{
-    $data = [
-        'title' => 'Data User',
-        'menuAdminUser' => 'active',
-        'users' => User::with('tugas')->orderBy('role', 'asc')->get(),
-    ];
+    public function index()
+    {
+        $users = User::all();
+
+        return view('admin.user.index', [
+            'title' => 'Data User',
+            'users' => $users
+        ]);
 
     return view('admin.user.index', $data);
 }
@@ -61,7 +62,6 @@ class UserController extends Controller
         $user->email    = $request->email;
         $user->role     = $request->role;
         $user->password = Hash::make($request->password);
-        $user->is_tugas = false;
         $user->save();
 
 return redirect()->route('user.index')->with('success', 'User berhasil ditambahkan');

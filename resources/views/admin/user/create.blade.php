@@ -1,4 +1,4 @@
-@extends('layoauts/app')
+@extends('layouts/app')
 
 @section('content')
     <h1 class="h3 mb-4 text-gray-800 fw-bold">
@@ -51,7 +51,7 @@
                     <select name="role" class="form-select fw-semibold @error('role') is-invalid @enderror" required>
                         <option disabled {{ old('role') ? '' : 'selected' }}>-- Pilih Role --</option>
                         <option value="Admin" {{ old('role') == 'Admin' ? 'selected' : '' }}>Admin</option>
-                        <option value="Murid" {{ old('role') == 'Murid' ? 'selected' : '' }}>Murid</option>
+                        <option value="Guru" {{ old('role') == 'Guru' ? 'selected' : '' }}>Guru</option>
                     </select>
                     <small class="text-muted">Pilih peran pengguna.</small>
                     @error('role') <div class="invalid-feedback">{{ $message }}</div> @enderror

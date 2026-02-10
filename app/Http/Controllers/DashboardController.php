@@ -3,88 +3,86 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Models\Tugas;
-use App\Models\TugasSiswa;
+use App\Models\Kelas;
+use App\Models\Murid;
+use Carbon\Carbon;
+use App\Models\Absensi;
+use App\Models\JadwalDetail;
+use App\Models\CatatanHarian;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
-
     public function index()
     {
         $user = Auth::user();
 
-        // Cek peran user. Jika Admin, tampilkan dashboard Admin.
+        // ================= ADMIN =================
         if ($user->role === 'Admin') {
-            // Logika untuk Dashboard Admin
-            $muridSudahDitugaskan = User::where('role', 'Murid')->has('tugasSiswa')->get();
-            $muridBelumDitugaskan = User::where('role', 'Murid')->doesntHave('tugasSiswa')->get();
+            $kelas = Kelas::with('murids')
+                ->withCount('murids')
+                ->get();
 
             return view('dashboard.admin', [
-                "title" => "Dashboard Admin",
-                "menuDashboard" => "active",
-                "jumlahUser" => User::count(),
-                "jumlahAdmin" => User::where('role', 'Admin')->count(),
-                "jumlahMurid" => User::where('role', 'Murid')->count(),
-                "jumlahDitugaskan" => $muridSudahDitugaskan->count(),
-                "jumlahBelumDitugaskan" => $muridBelumDitugaskan->count(),
-                "muridSudahDitugaskan" => $muridSudahDitugaskan,
-                "muridBelumDitugaskan" => $muridBelumDitugaskan
+                'menuAktif'   => 'dashboard',
+                'title'       => 'Dashboard Admin',
+
+                // Rekap user
+                'jumlahUser'  => User::count(),
+                'jumlahAdmin' => User::where('role', 'Admin')->count(),
+                'jumlahGuru'  => User::where('role', 'Guru')->count(),
+
+                // Rekap kelas & murid
+                'jumlahKelas' => Kelas::count(),
+                'jumlahMurid' => Murid::count(),
+
+                // Data kelas + murid
+                'kelas'       => $kelas,
             ]);
         }
 
-        // Jika bukan Admin (misalnya, Murid), tampilkan dashboard Murid.
-        if ($user->role === 'Murid') {
-            // Logika untuk Dashboard Murid
-            $tugasSudahDikerjakan = TugasSiswa::where('user_id', $user->id)
-                                          ->where('status', 'selesai')
-                                          ->with('tugas')
-                                          ->get();
+        // ================= GURU =================
+        if ($user->role === 'Guru') {
+            // 1. Total Kelas
+            $totalKelas = Kelas::count();
+            
+            // 2. Total Jadwal - TAMBAHKAN INI
+            $totalJadwal = JadwalDetail::count();
+            
+            // 3. Jadwal Hari Ini - TAMBAHKAN INI
+            $hariSekarang = Carbon::now()->translatedFormat('l');
+            $jadwalHariIni = JadwalDetail::with('mataPelajaran')
+                ->where('hari', $hariSekarang)
+                ->orderBy('waktu_mulai')
+                ->get();
+            
+            // 4. Absensi Hari Ini
+            $absenHariIni = Absensi::whereDate('created_at', Carbon::today())->count();
+            
+            // 5. Catatan Hari Ini - TAMBAHKAN INI
+            $catatanHariIni = CatatanHarian::whereDate('created_at', Carbon::today())->count();
+            
+            // 6. Absensi Terbaru
+            $absensiTerbaru = Absensi::with(['murid', 'kelas'])
+                ->latest()
+                ->take(5)
+                ->get();
 
-            $tugasBelumDikerjakan = TugasSiswa::where('user_id', $user->id)
-                                          ->where('status', 'belum')
-                                          ->with('tugas')
-                                          ->get();
-
-            return view('dashboard.murid', [
-                'title' => 'Dashboard Siswa',
+            return view('dashboard.guru', [
                 'menuAktif' => 'dashboard',
-                'tugasSudahDikerjakan' => $tugasSudahDikerjakan,
-                'tugasBelumDikerjakan' => $tugasBelumDikerjakan,
+                'title'     => 'Dashboard Guru',
+                
+                // Data statistik - TAMBAHKAN SEMUA VARIABLE YANG DIBUTUHKAN
+                'totalKelas' => $totalKelas,
+                'totalJadwal' => $totalJadwal, // INI YANG DITAMBAHKAN
+                'absenHariIni' => $absenHariIni,
+                'catatanHariIni' => $catatanHariIni, // INI YANG DITAMBAHKAN
+                'hariSekarang' => $hariSekarang, // INI YANG DITAMBAHKAN
+                'jadwalHariIni' => $jadwalHariIni, // INI YANG DITAMBAHKAN
+                'absensiTerbaru' => $absensiTerbaru,
             ]);
         }
-    }
 
-    public function dataTugasMurid()
-    {
-        $user = Auth::user();
-
-        // Ambil tugas langsung yang dibuat oleh admin untuk murid ini
-        $tugasLangsung = Tugas::where('user_id', $user->id)->get();
-
-        // Ambil tugas dari tabel tugas_siswa
-        $tugasSiswa = TugasSiswa::where('user_id', $user->id)->with('tugas')->get();
-
-        // Gabungkan semua tugas menjadi satu koleksi
-        $semuaTugas = collect();
-
-        foreach ($tugasLangsung as $tugas) {
-            $semuaTugas->push($tugas);
-        }
-
-        foreach ($tugasSiswa as $ts) {
-            $semuaTugas->push($ts->tugas);
-        }
-
-        // Urutkan berdasarkan created_at
-        $semuaTugas = $semuaTugas->unique('id')->sortByDesc('created_at');
-
-        return view('siswa.tugas.index', [
-            'title' => 'Detail Tugas',
-            'menuAktif' => 'tugas',
-            'user' => $user,
-            'tugasTerbaru' => $semuaTugas->first(),
-            'daftarTugas' => $semuaTugas
-        ]);
+        abort(403);
     }
 }

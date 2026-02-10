@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8">
   <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Beranda - M-Tugas</title>
+  <title>Beranda - Catatan Guru</title>
   <meta name="description" content="Aplikasi manajemen tugas digital untuk guru dan siswa.">
   <meta name="keywords" content="manajemen tugas, sekolah, guru, siswa, aplikasi pendidikan">
 
@@ -35,7 +35,7 @@
     <div class="container-fluid container-xl position-relative d-flex align-items-center">
 
       <a href="#" class="logo d-flex align-items-center me-auto">
-        <h1 class="sitename">M-Tugas</h1>
+        <h1 class="sitename">Catatan Guru</h1>
       </a>
 
       <nav id="navmenu" class="navmenu">
@@ -63,8 +63,8 @@
       <div class="container">
         <div class="row gy-4">
           <div class="col-lg-6 order-2 order-lg-1 d-flex flex-column justify-content-center" data-aos="fade-up">
-            <h1>M-Tugas</h1>
-            <p>Aplikasi Manajemen Tugas</p>
+            <h1>Catatan Guru</h1>
+            <p>Aplikasi Catatan guru</p>
             <div class="d-flex">
               @auth
                 <a href="{{ route('dashboard') }}" class="btn-get-started">Dashboard</a>
@@ -74,7 +74,7 @@
             </div>
           </div>
           <div class="col-lg-6 order-1 order-lg-2 hero-img" data-aos="zoom-out" data-aos-delay="100">
-            <img src="{{ asset('enno/assets/img/hero-img.png') }}" class="img-fluid animated" alt="Gambar Hero M-Tugas">
+            <img src="{{ asset('enno/assets/img/apaaja.png') }}" class="img-fluid animated" alt="Gambar Hero Catatan Guru ">
           </div>
         </div>
       </div>
@@ -181,7 +181,7 @@
   <!-- ======= Footer ======= -->
   <footer class="footer py-4 text-center">
     <div class="container">
-      <p>&copy; {{ date('Y') }} M-Tugas. Semua hak dilindungi.</p>
+      <p>&copy; {{ date('Y') }} Catatan Guru Semua hak dilindungi.</p>
     </div>
   </footer>
 

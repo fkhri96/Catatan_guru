@@ -8,7 +8,7 @@ class AkunController extends Controller
 {
     public function index()
 {
-    return view('siswa.akun.index', [
+    return view('guru.akun.index', [
         'title' => 'Detail Akun'
     ]);
 }
