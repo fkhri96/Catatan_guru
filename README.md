@@ -1,61 +1,127 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
-
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="https://img.shields.io/badge/Laravel-FF2D20?style=for-the-badge&logo=laravel&logoColor=white" alt="Laravel" />
+  <img src="https://img.shields.io/badge/PHP-777BB4?style=for-the-badge&logo=php&logoColor=white" alt="PHP" />
+  <img src="https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL" />
 </p>
 
-## About Laravel
+<h1 align="center">📒 Catatan Guru</h1>
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<p align="center">
+  Aplikasi web untuk membantu guru mencatat kegiatan mengajar, kehadiran, dan perkembangan siswa di satu tempat.
+</p>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 📖 Tentang Aplikasi
 
-## Learning Laravel
+**Catatan Guru** adalah aplikasi berbasis web yang dibangun dengan **Laravel**. Aplikasi ini dibuat agar guru tidak perlu lagi mencatat di buku atau file yang tersebar. Semua catatan tersimpan rapi, mudah dicari, dan bisa dibuka kapan saja.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### ✨ Fitur Utama
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+- 🔐 **Login guru**: setiap guru punya akun sendiri, jadi catatannya tidak tercampur.
+- 🏫 **Data kelas**: tambah, ubah, dan hapus kelas yang diajar.
+- 👨‍🎓 **Data siswa**: kelola daftar siswa di setiap kelas.
+- 📝 **Catatan mengajar**: tulis materi, kegiatan, dan hal penting di setiap pertemuan.
+- 🔎 **Pencarian & filter**: cari catatan berdasarkan kelas, tanggal, atau kata kunci.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-## Laravel Sponsors
+## ⚙️ Kebutuhan Sistem
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Sebelum menginstal, pastikan komputer sudah terpasang:
 
-### Premium Partners
+| Kebutuhan | Versi |
+|-----------|-------|
+| PHP | 8.2 atau lebih baru |
+| Composer | Terbaru |
+| MySQL / MariaDB | 5.7+ / 10.3+ |
+| Node.js & npm | 18 atau lebih baru |
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+> 💡 Untuk pengguna Windows, cara paling mudah adalah memakai **XAMPP** atau **Laragon**.
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 🚀 Cara Instalasi
 
-## Code of Conduct
+**1. Clone repository**
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+git clone https://github.com/fkhri96/catatan-guru.git
+cd catatan-guru
+```
 
-## Security Vulnerabilities
+**2. Install dependensi**
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer install
+npm install
+```
 
-## License
+**3. Salin file konfigurasi**
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+**4. Atur database**
+
+Buat database baru (misalnya `catatan_guru`), lalu sesuaikan bagian ini di file `.env`:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=catatan_guru
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+**5. Buat tabel dan data awal**
+
+```bash
+php artisan migrate --seed
+```
+
+**6. Jalankan aplikasi**
+
+```bash
+npm run dev
+php artisan serve
+```
+
+Buka browser dan akses **http://127.0.0.1:8000**
+
+---
+
+## 🧭 Cara Menggunakan
+
+1. **Masuk / daftar**: buka aplikasi, lalu login dengan akun guru. Kalau belum punya akun, pilih **Daftar**.
+2. **Tambah kelas**: buka menu **Kelas**, klik **Tambah Kelas**, isi nama kelas, lalu simpan.
+3. **Tambah siswa**: masuk ke salah satu kelas, buka **Siswa**, lalu tambahkan siswa satu per satu.
+4. **Tulis catatan**: buka menu **Catatan**, klik **Catatan Baru**, pilih kelas dan tanggal, isi materi atau kegiatan, lalu simpan.
+5. **Lihat & cari catatan**: semua catatan tampil di halaman **Catatan**. Gunakan kolom pencarian atau filter kelas/tanggal untuk menemukannya dengan cepat.
+6. **Ubah atau hapus**: klik catatan yang ingin diubah, lalu pilih **Edit** atau **Hapus**.
+
+---
+
+## 🛠️ Teknologi yang Digunakan
+
+- **Laravel**: framework backend
+- **Blade**: template tampilan
+- **MySQL**: database
+- **Vite**: build aset frontend
+
+---
+
+## 👤 Pembuat
+
+**Alhady Fakhri Algayansyah**
+
+[![GitHub](https://img.shields.io/badge/GitHub-fkhri96-111827?style=flat&logo=github)](https://github.com/fkhri96)
+
+---
+
+## 📄 Lisensi
+
+Proyek ini menggunakan lisensi [MIT](https://opensource.org/licenses/MIT).
