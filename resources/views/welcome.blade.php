@@ -1,207 +1,420 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
-  <meta charset="utf-8">
-  <meta content="width=device-width, initial-scale=1.0" name="viewport">
-  <title>Beranda - Catatan Guru</title>
-  <meta name="description" content="Aplikasi manajemen tugas digital untuk guru dan siswa.">
-  <meta name="keywords" content="manajemen tugas, sekolah, guru, siswa, aplikasi pendidikan">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script>document.documentElement.classList.add('js');</script>
+    <title>Beranda | Catatan Guru</title>
+    <meta name="description" content="Catatan Guru, buku catatan pribadi untuk guru SMK Muhammadiyah 4 Boyolali.">
 
-  <!-- Favicons -->
-  <link href="{{ asset('enno/assets/img/favicon.png') }}" rel="icon">
-  <link href="{{ asset('enno/assets/img/apple-touch-icon.png') }}" rel="apple-touch-icon">
+    <link href="{{ asset('enno/assets/img/favicon.png') }}" rel="icon">
+    <link href="{{ asset('enno/assets/img/apple-touch-icon.png') }}" rel="apple-touch-icon">
 
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com" rel="preconnect">
-  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Raleway:wght@400;700&family=Ubuntu:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 
-  <!-- Vendor CSS Files -->
-  <link href="{{ asset('enno/assets/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
-  <link href="{{ asset('enno/assets/vendor/bootstrap-icons/bootstrap-icons.css') }}" rel="stylesheet">
-  <link href="{{ asset('enno/assets/vendor/aos/aos.css') }}" rel="stylesheet">
-  <link href="{{ asset('enno/assets/vendor/glightbox/css/glightbox.min.css') }}" rel="stylesheet">
-  <link href="{{ asset('enno/assets/vendor/swiper/swiper-bundle.min.css') }}" rel="stylesheet">
+    <style>
+        /*
+         * Arah desain: beranda publik untuk guru, satu halaman, tenang.
+         * Dial: ENERGY 2 / RHYTHM 2 / MOTION 2.
+         * Palet dan font sama dengan halaman masuk supaya terasa satu aplikasi.
+         */
+        :root {
+            --brand: #2e59d9;
+            --brand-dark: #224abe;
+            --tint: #eef2fd;
+            --ink: #1f2433;
+            --muted: #5a5c69;
+            --line: #d5dbee;
+        }
 
-  <!-- Main CSS File -->
-  <link href="{{ asset('enno/assets/css/main.css') }}" rel="stylesheet">
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html {
+            color-scheme: light;
+            scroll-behavior: smooth;
+            scroll-padding-top: 7rem;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            font-size: 1rem;
+            line-height: 1.6;
+            color: var(--ink);
+            background: #fff;
+        }
+
+        a[href], button { cursor: pointer; }
+
+        :focus-visible {
+            outline: 3px solid var(--brand);
+            outline-offset: 2px;
+        }
+
+        .wrap {
+            width: 100%;
+            max-width: 72rem;
+            margin: 0 auto;
+            padding: 0 1.25rem;
+        }
+
+        /* Header */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #fff;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .site-header .wrap {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0 1rem;
+            padding-top: 0.5rem;
+            padding-bottom: 0.25rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            margin-right: auto;
+            color: var(--ink);
+            font-weight: 700;
+            font-size: 1.125rem;
+            text-decoration: none;
+        }
+
+        .brand img {
+            display: block;
+            width: 40px;
+            height: auto;
+        }
+
+        .nav {
+            order: 3;
+            width: 100%;
+        }
+
+        .nav ul {
+            display: flex;
+            gap: 1.25rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .nav a {
+            display: inline-block;
+            padding: 0.625rem 0;
+            color: var(--muted);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .nav a:hover { color: var(--brand-dark); text-decoration: underline; text-underline-offset: 4px; }
+
+        /* Tombol */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 2.75rem;
+            padding: 0 1.25rem;
+            color: #fff;
+            background: var(--brand);
+            border-radius: 8px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn:hover { background: var(--brand-dark); }
+        .btn:active { background: #1b3a9a; }
+        .btn-lg { min-height: 3rem; padding: 0 1.5rem; }
+
+        .link {
+            display: inline-block;
+            padding: 0.75rem 0;
+            color: var(--brand-dark);
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .link:hover { color: var(--ink); }
+
+        /* Hero */
+        .hero { padding: 2.5rem 0 3.5rem; }
+
+        .hero .wrap {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .hero h1 {
+            margin: 0 0 1rem;
+            font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .hero-lead {
+            max-width: 30rem;
+            margin: 0 0 1.75rem;
+            font-size: 1.125rem;
+            color: var(--muted);
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem 1.5rem;
+        }
+
+        .hero-art {
+            display: grid;
+            place-items: center;
+            padding: 1.5rem;
+            background: var(--tint);
+            border-radius: 16px;
+        }
+
+        .hero-art img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Tentang */
+        .about {
+            padding: 3.5rem 0;
+            background: var(--tint);
+        }
+
+        .about .wrap {
+            display: grid;
+            gap: 1rem 3rem;
+        }
+
+        .about h2 {
+            margin: 0;
+            font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+            line-height: 1.2;
+        }
+
+        .about p { margin: 0 0 0.5rem; max-width: 34rem; }
+
+        /* Kontak */
+        .contact { padding: 3.5rem 0; }
+
+        .contact .wrap {
+            display: grid;
+            gap: 2rem 3rem;
+        }
+
+        .contact h2 {
+            margin: 0 0 1.5rem;
+            font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+            line-height: 1.2;
+        }
+
+        .contact dt {
+            font-size: 0.9375rem;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .contact dd { margin: 0 0 1.25rem; }
+
+        .contact dd a {
+            color: var(--brand-dark);
+            font-weight: 600;
+            text-underline-offset: 3px;
+        }
+
+        .contact dd a:hover { color: var(--ink); }
+
+        .map {
+            display: block;
+            width: 100%;
+            height: 320px;
+            border: 0;
+            border-radius: 12px;
+        }
+
+        /* Footer */
+        .site-footer {
+            padding: 1.5rem 0;
+            color: #e3e9fb;
+            background: var(--brand-dark);
+            text-align: center;
+            font-size: 0.9375rem;
+        }
+
+        .site-footer p { margin: 0; }
+
+        @media (min-width: 48em) {
+            .site-header .wrap { flex-wrap: nowrap; padding-top: 0.625rem; padding-bottom: 0.625rem; }
+            .nav { order: 0; width: auto; }
+            .brand { margin-right: 2rem; }
+            .site-header .nav { margin-right: auto; }
+            .hero { padding: 4.5rem 0 5rem; }
+            .hero .wrap { grid-template-columns: 6fr 5fr; align-items: center; gap: 3rem; }
+            .about { padding: 4.5rem 0; }
+            .about .wrap { grid-template-columns: 4fr 7fr; align-items: start; }
+            .contact { padding: 4.5rem 0; }
+            .contact .wrap { grid-template-columns: 5fr 7fr; align-items: start; }
+            .map { height: 360px; }
+        }
+
+        /*
+         * Animasi masuk: bagian naik pelan saat pertama terlihat, sekali saja.
+         * Tujuannya mengarahkan mata ke hero lalu ke bagian berikutnya.
+         * Tanpa JavaScript, kelas .js tidak ada sehingga semua konten langsung tampil.
+         */
+        .js .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+            transition-delay: var(--d, 0ms);
+        }
+
+        .js .reveal-zoom { transform: scale(1.08); }
+
+        .js .reveal.in {
+            opacity: 1;
+            transform: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            * { transition: none !important; }
+            .js .reveal { opacity: 1; transform: none; }
+        }
+    </style>
 </head>
+<body>
 
-<body class="index-page">
+<header class="site-header">
+    <div class="wrap">
+        <a class="brand" href="{{ url('/') }}">
+            <img src="{{ asset('img/download-removebg-preview.png') }}" alt="Logo Sekolah" width="40" height="40">
+            <span>Catatan Guru</span>
+        </a>
 
-  <!-- ======= Header ======= -->
-  <header id="header" class="header d-flex align-items-center sticky-top">
-    <div class="container-fluid container-xl position-relative d-flex align-items-center">
-
-      <a href="#" class="logo d-flex align-items-center me-auto">
-        <h1 class="sitename">Catatan Guru</h1>
-      </a>
-
-      <nav id="navmenu" class="navmenu">
-        <ul>
-          <li><a href="#hero" class="active">Beranda</a></li>
-          <li><a href="#about">Tentang Kami</a></li>
-          <li><a href="#contact">Kontak</a></li>
-        </ul>
-        <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
-      </nav>
-
-      @auth
-        <a class="btn-getstarted" href="{{ route('dashboard') }}">Dashboard</a>
-      @else
-        <a class="btn-getstarted" href="{{ route('login') }}">Login</a>
-      @endauth
-
-    </div>
-  </header><!-- End Header -->
-
-  <main class="main">
-
-    <!-- ======= Hero Section ======= -->
-    <section id="hero" class="hero section">
-      <div class="container">
-        <div class="row gy-4">
-          <div class="col-lg-6 order-2 order-lg-1 d-flex flex-column justify-content-center" data-aos="fade-up">
-            <h1>Catatan Guru</h1>
-            <p>Aplikasi Catatan guru</p>
-            <div class="d-flex">
-              @auth
-                <a href="{{ route('dashboard') }}" class="btn-get-started">Dashboard</a>
-              @else
-                <a href="{{ route('login') }}" class="btn-get-started">Get Started</a>
-              @endauth
-            </div>
-          </div>
-          <div class="col-lg-6 order-1 order-lg-2 hero-img" data-aos="zoom-out" data-aos-delay="100">
-            <img src="{{ asset('enno/assets/img/apaaja.png') }}" class="img-fluid animated" alt="Gambar Hero Catatan Guru ">
-          </div>
-        </div>
-      </div>
-    </section><!-- End Hero -->
-
-    <!-- ======= Featured Services Section ======= -->
-    <section id="featured-services" class="featured-services section">
-      <div class="container">
-        <div class="row gy-4">
-          <div class="col-lg-4 d-flex" data-aos="fade-up" data-aos-delay="100">
-            <div class="service-item position-relative">
-              <div class="icon"><i class="bi bi-clipboard-data"></i></div>
-              <h4>Manajemen Tugas</h4>
-              <p>Mengelola tugas dengan cepat dan efisien.</p>
-            </div>
-          </div>
-          <div class="col-lg-4 d-flex" data-aos="fade-up" data-aos-delay="200">
-            <div class="service-item position-relative">
-              <div class="icon"><i class="bi bi-people"></i></div>
-              <h4>Kolaborasi Mudah</h4>
-              <p>Interaksi antara guru dan siswa lebih baik.</p>
-            </div>
-          </div>
-          <div class="col-lg-4 d-flex" data-aos="fade-up" data-aos-delay="300">
-            <div class="service-item position-relative">
-              <div class="icon"><i class="bi bi-cloud-arrow-up"></i></div>
-              <h4>Akses Online</h4>
-              <p>Tugas dan laporan bisa diakses kapan saja.</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section><!-- End Featured Services -->
-
-    <!-- ======= About Section ======= -->
-    <section id="about" class="about section">
-      <div class="container section-title" data-aos="fade-up">
-        <span>Tentang Kami  </span>
-        <h2>Tentang Kami</h2>
-        <p>
-          Website manajemen tugas adalah aplikasi web yang membantu guru, siswa, dan karyawan dalam pemberian,
-          pengumpulan, penilaian, dan pelaporan tugas.
-        </p>
-      </div>
-      <div class="container">
-        <div class="row gy-4">
-          <div class="col-12 content" data-aos="fade-up" data-aos-delay="200">
-            <h3>Manfaat Manajemen Tugas Sekolah</h3>
+        <nav class="nav" aria-label="Navigasi utama">
             <ul>
-              <li><i class="bi bi-check2-all"></i> Mempermudah guru dalam memberi, mengelola, dan menilai tugas secara cepat dan terorganisir.</li>
-              <li><i class="bi bi-check2-all"></i> Mendorong siswa lebih tertib dalam mengerjakan dan mengumpulkan tugas tepat waktu.</li>
-              <li><i class="bi bi-check2-all"></i> Semua data tugas, nilai, dan laporan tersimpan rapi dan bisa diakses kapan saja secara online.</li>
+                <li><a href="#tentang">Tentang</a></li>
+                <li><a href="#kontak">Kontak</a></li>
             </ul>
-            <p>
-              Kami percaya bahwa teknologi dapat meningkatkan kualitas pendidikan. Sistem ini dirancang untuk memudahkan pengelolaan tugas digital
-              secara efisien, aman, dan mudah digunakan oleh semua pihak sekolah.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section><!-- End About Section -->
+        </nav>
 
-    <!-- ======= Contact Section ======= -->
-    <section id="contact" class="contact section">
-      <div class="container section-title" data-aos="fade-up">
-        <span>Kontak Kami</span>
-        <h2>Kontak</h2>
-        <p>Ada pertanyaan? Kirim pesan kepada kami sekarang.</p>
-      </div>
-      <div class="container" data-aos="fade-up" data-aos-delay="100">
-        <div class="row gy-4">
-          <div class="col-xl-12">
-            <div class="info-wrap">
-              <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="200">
-                <i class="bi bi-geo-alt flex-shrink-0"></i>
-                <div>
-                  <h3>Alamat</h3>
-                  <p>Jl. Lembayung No.4, Sidoharjo, Pulisen, Boyolali, Jawa Tengah 57316</p>
-                </div>
-              </div>
-              <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="300">
-                <i class="bi bi-telephone flex-shrink-0"></i>
-                <div>
-                  <h3>Telepon</h3>
-                  <p>0276-324016</p>
-                </div>
-              </div>
-              <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="400">
-                <i class="bi bi-instagram flex-shrink-0"></i>
-                <div>
-                  <h3>Instagram</h3>
-                  <p>@smkmuhammadiyah04boyolali</p>
-                </div>
-              </div>
-              <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3955.4066154699835!2d110.5938850740453!3d-7.530551874321053!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7a6eb6fddaa7bb%3A0x94f51cc0049817d8!2sSMK%20Muhammadiyah%204%20Boyolali!5e0!3m2!1sid!2sid!4v1751937356294!5m2!1sid!2sid" frameborder="0" style="border:0; width: 100%; height: 270px;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section><!-- End Contact Section -->
-
-  </main><!-- End Main -->
-
-  <!-- ======= Footer ======= -->
-  <footer class="footer py-4 text-center">
-    <div class="container">
-      <p>&copy; {{ date('Y') }} Catatan Guru Semua hak dilindungi.</p>
+        @auth
+            <a class="btn" href="{{ route('dashboard') }}">Dashboard</a>
+        @else
+            <a class="btn" href="{{ route('login') }}">Masuk</a>
+        @endauth
     </div>
-  </footer>
+</header>
 
-  <!-- Scroll Top Button -->
-  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+<main>
+    <section class="hero" id="beranda">
+        <div class="wrap">
+            <div class="reveal">
+                <h1>Catatan Guru</h1>
+                <p class="hero-lead">Buku catatan pribadi untuk guru SMK Muhammadiyah 4 Boyolali. Masuk dengan akun Anda untuk membukanya.</p>
+                <div class="hero-actions">
+                    @auth
+                        <a class="btn btn-lg" href="{{ route('dashboard') }}">Buka Dashboard</a>
+                    @else
+                        <a class="btn btn-lg" href="{{ route('login') }}">Masuk ke akun Anda</a>
+                    @endauth
+                    <a class="link" href="#kontak">Kontak sekolah</a>
+                </div>
+            </div>
+            <div class="hero-art reveal reveal-zoom" style="--d: 150ms">
+                <img src="{{ asset('enno/assets/img/apaaja.png') }}"
+                     alt="Gambar utama Catatan Guru"
+                     width="600" height="500"
+                     fetchpriority="high">
+            </div>
+        </div>
+    </section>
 
-  <!-- Preloader -->
-  <div id="preloader"></div>
+    <section class="about" id="tentang">
+        <div class="wrap">
+            <h2 class="reveal">Catatan yang tetap pribadi</h2>
+            <div class="reveal" style="--d: 120ms">
+                <p>Catatan Guru adalah buku catatan digital untuk guru. Isinya bersifat pribadi dan hanya bisa dibuka setelah masuk dengan email dan password.</p>
+                @auth
+                    <a class="link" href="{{ route('dashboard') }}">Buka Dashboard</a>
+                @else
+                    <a class="link" href="{{ route('login') }}">Masuk ke akun Anda</a>
+                @endauth
+            </div>
+        </div>
+    </section>
 
-  <!-- Vendor JS Files -->
-  <script src="{{ asset('enno/assets/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
-  <script src="{{ asset('enno/assets/vendor/php-email-form/validate.js') }}"></script>
-  <script src="{{ asset('enno/assets/vendor/aos/aos.js') }}"></script>
-  <script src="{{ asset('enno/assets/vendor/glightbox/js/glightbox.min.js') }}"></script>
-  <script src="{{ asset('enno/assets/vendor/purecounter/purecounter_vanilla.js') }}"></script>
-  <script src="{{ asset('enno/assets/vendor/imagesloaded/imagesloaded.pkgd.min.js') }}"></script>
-  <script src="{{ asset('enno/assets/vendor/isotope-layout/isotope.pkgd.min.js') }}"></script>
-  <script src="{{ asset('enno/assets/vendor/swiper/swiper-bundle.min.js') }}"></script>
-  <script src="{{ asset('enno/assets/js/main.js') }}"></script>
+    <section class="contact" id="kontak">
+        <div class="wrap">
+            <div class="reveal">
+                <h2>Kontak sekolah</h2>
+                <dl>
+                    <dt>Alamat</dt>
+                    <dd>Jl. Lembayung No.4, Sidoharjo, Pulisen, Boyolali, Jawa Tengah 57316</dd>
+
+                    <dt>Telepon</dt>
+                    <dd><a href="tel:0276324016">0276-324016</a></dd>
+
+                    <dt>Instagram</dt>
+                    <dd><a href="https://www.instagram.com/smkmuhammadiyah04boyolali/" target="_blank" rel="noopener">@smkmuhammadiyah04boyolali</a></dd>
+                </dl>
+            </div>
+            <iframe class="map reveal" style="--d: 120ms"
+                    title="Peta lokasi SMK Muhammadiyah 4 Boyolali"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3955.4066154699835!2d110.5938850740453!3d-7.530551874321053!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7a6eb6fddaa7bb%3A0x94f51cc0049817d8!2sSMK%20Muhammadiyah%204%20Boyolali!5e0!3m2!1sid!2sid!4v1751937356294!5m2!1sid!2sid"
+                    width="600" height="320"
+                    loading="lazy"
+                    allowfullscreen
+                    referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="wrap">
+        <p>&copy; {{ date('Y') }} Catatan Guru. Semua hak dilindungi.</p>
+    </div>
+</footer>
+
+<script>
+    (function () {
+        var items = document.querySelectorAll('.reveal');
+
+        if (!('IntersectionObserver' in window)) {
+            items.forEach(function (el) { el.classList.add('in'); });
+            return;
+        }
+
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15 });
+
+        items.forEach(function (el) { observer.observe(el); });
+    })();
+</script>
 
 </body>
-
 </html>
