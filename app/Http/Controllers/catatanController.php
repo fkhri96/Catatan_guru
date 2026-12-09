@@ -6,54 +6,71 @@ use App\Models\CatatanHarian;
 use App\Models\JadwalDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class CatatanController extends Controller
 {
-    // Daftar semua catatan
-    public function index()
+    public function index(Request $request)
     {
         $guruId = Auth::id();
-        
-        $catatan = CatatanHarian::with(['jadwalDetail.mataPelajaranKelas'])
-            ->whereHas('jadwalDetail', function($query) use ($guruId) {
-                $query->where('guru_id', $guruId);
-            })
+        $search = trim((string) $request->query('q', ''));
+
+        $query = CatatanHarian::with([
+                'jadwalDetail.mataPelajaranKelas.mataPelajaran',
+                'jadwalDetail.mataPelajaranKelas.kelas',
+            ])
+            ->whereHas('jadwalDetail', function ($q) use ($guruId) {
+                $q->where('guru_id', $guruId);
+            });
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('materi', 'like', "%{$search}%")
+                  ->orWhere('keterangan', 'like', "%{$search}%")
+                  ->orWhere('tugas', 'like', "%{$search}%");
+            });
+        }
+
+        $catatan = $query
             ->orderBy('tanggal', 'desc')
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
 
         return view('guru.catatan.index', [
             'title' => 'Catatan Harian',
             'menuAktif' => 'catatan',
             'catatan' => $catatan,
-            'user' => Auth::user()
+            'search' => $search,
+            'user' => Auth::user(),
         ]);
     }
-    
-    // Form buat catatan baru
+
     public function create($jadwal_id = null)
     {
         $guruId = Auth::id();
-        
-    
-        $jadwal = JadwalDetail::with('mataPelajaranKelas')
+
+        $jadwal = JadwalDetail::with([
+                'mataPelajaranKelas.mataPelajaran',
+                'mataPelajaranKelas.kelas',
+            ])
             ->where('guru_id', $guruId)
-            ->orderBy('hari')
+            ->orderByRaw("FIELD(hari, 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu')")
             ->orderBy('waktu_mulai')
             ->get();
-            
-        // Jika ada jadwal_id spesifik
+
         $selectedJadwal = null;
         if ($jadwal_id) {
-            $selectedJadwal = JadwalDetail::with('mataPelajaranKelas')
+            $selectedJadwal = JadwalDetail::with([
+                    'mataPelajaranKelas.mataPelajaran',
+                    'mataPelajaranKelas.kelas',
+                ])
                 ->where('id', $jadwal_id)
                 ->where('guru_id', $guruId)
                 ->first();
-                
+
             if (!$selectedJadwal) {
                 return redirect()->route('guru.catatan.create')
-                    ->with('error', 'Jadwal tidak ditemukan atau tidak diakses!');
+                    ->with('error', 'Jadwal tidak ditemukan atau bukan milik akun Anda.');
             }
         }
 
@@ -62,137 +79,138 @@ class CatatanController extends Controller
             'menuAktif' => 'catatan',
             'jadwal' => $jadwal,
             'selectedJadwal' => $selectedJadwal,
-            'user' => Auth::user()
+            'user' => Auth::user(),
         ]);
     }
-    
-    // Simpan catatan baru
+
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'jadwal_detail_id' => 'required|exists:jadwal_details,id',
-            'tanggal' => 'required|date',
+            'tanggal' => 'required|date|before_or_equal:today',
             'materi' => 'required|string|max:255',
             'keterangan' => 'nullable|string',
-            'kehadiran_siswa' => 'nullable|integer|min:0',
-            'tugas' => 'nullable|string'
+            'kehadiran_siswa' => 'nullable|integer|min:0|max:200',
+            'tugas' => 'nullable|string',
+        ], [
+            'jadwal_detail_id.required' => 'Jadwal mengajar wajib dipilih.',
+            'jadwal_detail_id.exists' => 'Jadwal mengajar yang dipilih tidak ditemukan.',
+            'tanggal.required' => 'Tanggal mengajar wajib diisi.',
+            'tanggal.date' => 'Format tanggal tidak valid.',
+            'tanggal.before_or_equal' => 'Tanggal mengajar tidak boleh melewati hari ini.',
+            'materi.required' => 'Materi pokok wajib diisi.',
+            'materi.max' => 'Materi pokok maksimal 255 karakter.',
+            'kehadiran_siswa.integer' => 'Jumlah kehadiran siswa harus berupa angka.',
+            'kehadiran_siswa.min' => 'Jumlah kehadiran siswa tidak boleh kurang dari 0.',
         ]);
-        
+
         $guruId = Auth::id();
-        
-        // Cek apakah guru berhak membuat catatan untuk jadwal ini
-        $jadwal = JadwalDetail::where('id', $request->jadwal_detail_id)
+
+        $jadwal = JadwalDetail::where('id', $validated['jadwal_detail_id'])
             ->where('guru_id', $guruId)
             ->first();
-            
+
         if (!$jadwal) {
-            return back()->with('error', 'Anda tidak memiliki akses untuk jadwal ini!')
-                        ->withInput();
+            return back()->with('error', 'Anda tidak memiliki akses ke jadwal tersebut.')
+                ->withInput();
         }
-        
-        // Cek apakah sudah ada catatan untuk jadwal di tanggal ini
-        $existing = CatatanHarian::where('jadwal_detail_id', $request->jadwal_detail_id)
-            ->whereDate('tanggal', $request->tanggal)
+
+        $existing = CatatanHarian::where('jadwal_detail_id', $validated['jadwal_detail_id'])
+            ->whereDate('tanggal', $validated['tanggal'])
             ->exists();
-            
+
         if ($existing) {
-            return back()->with('warning', 'Sudah ada catatan untuk jadwal ini pada tanggal tersebut!')
-                        ->withInput();
+            return back()->with('warning', 'Catatan untuk jadwal dan tanggal tersebut sudah ada. Edit catatan yang sudah tersimpan.')
+                ->withInput();
         }
-        
-        // Simpan catatan
-        CatatanHarian::create([
-            'jadwal_detail_id' => $request->jadwal_detail_id,
-            'tanggal' => $request->tanggal,
-            'materi' => $request->materi,
-            'keterangan' => $request->keterangan,
-            'kehadiran_siswa' => $request->kehadiran_siswa,
-            'tugas' => $request->tugas
-        ]);
-        
+
+        CatatanHarian::create($validated);
+
         return redirect()->route('guru.catatan.index')
-            ->with('success', 'Catatan berhasil disimpan!');
+            ->with('success', 'Catatan mengajar berhasil disimpan.');
     }
-    
-    // Detail catatan
+
     public function show($id)
     {
         $guruId = Auth::id();
-        
-        $catatan = CatatanHarian::with(['jadwalDetail.mataPelajaranKelas'])
-            ->whereHas('jadwalDetail', function($query) use ($guruId) {
+
+        $catatan = CatatanHarian::with([
+                'jadwalDetail.mataPelajaranKelas.mataPelajaran',
+                'jadwalDetail.mataPelajaranKelas.kelas',
+            ])
+            ->whereHas('jadwalDetail', function ($query) use ($guruId) {
                 $query->where('guru_id', $guruId);
             })
             ->findOrFail($id);
-            
+
         return view('guru.catatan.show', [
             'title' => 'Detail Catatan',
             'menuAktif' => 'catatan',
             'catatan' => $catatan,
-            'user' => Auth::user()
+            'user' => Auth::user(),
         ]);
     }
-    
-    // Edit catatan
+
     public function edit($id)
     {
         $guruId = Auth::id();
-        
-        $catatan = CatatanHarian::with(['jadwalDetail.mataPelajaranKelas'])
-            ->whereHas('jadwalDetail', function($query) use ($guruId) {
+
+        $catatan = CatatanHarian::with([
+                'jadwalDetail.mataPelajaranKelas.mataPelajaran',
+                'jadwalDetail.mataPelajaranKelas.kelas',
+            ])
+            ->whereHas('jadwalDetail', function ($query) use ($guruId) {
                 $query->where('guru_id', $guruId);
             })
             ->findOrFail($id);
-            
+
         return view('guru.catatan.edit', [
             'title' => 'Edit Catatan',
             'menuAktif' => 'catatan',
             'catatan' => $catatan,
-            'user' => Auth::user()
+            'user' => Auth::user(),
         ]);
     }
-    
-    // Update catatan
+
     public function update(Request $request, $id)
     {
-        $request->validate([
+        $validated = $request->validate([
             'materi' => 'required|string|max:255',
             'keterangan' => 'nullable|string',
-            'kehadiran_siswa' => 'nullable|integer|min:0',
-            'tugas' => 'nullable|string'
+            'kehadiran_siswa' => 'nullable|integer|min:0|max:200',
+            'tugas' => 'nullable|string',
+        ], [
+            'materi.required' => 'Materi pokok wajib diisi.',
+            'materi.max' => 'Materi pokok maksimal 255 karakter.',
+            'kehadiran_siswa.integer' => 'Jumlah kehadiran siswa harus berupa angka.',
+            'kehadiran_siswa.min' => 'Jumlah kehadiran siswa tidak boleh kurang dari 0.',
         ]);
-        
+
         $guruId = Auth::id();
-        
-        $catatan = CatatanHarian::whereHas('jadwalDetail', function($query) use ($guruId) {
+
+        $catatan = CatatanHarian::whereHas('jadwalDetail', function ($query) use ($guruId) {
                 $query->where('guru_id', $guruId);
             })
             ->findOrFail($id);
-            
-        $catatan->update([
-            'materi' => $request->materi,
-            'keterangan' => $request->keterangan,
-            'kehadiran_siswa' => $request->kehadiran_siswa,
-            'tugas' => $request->tugas
-        ]);
-        
+
+        $catatan->update($validated);
+
         return redirect()->route('guru.catatan.index')
-            ->with('success', 'Catatan berhasil diperbarui!');
+            ->with('success', 'Catatan mengajar berhasil diperbarui.');
     }
-    
-    // Hapus catatan
+
     public function destroy($id)
     {
         $guruId = Auth::id();
-        
-        $catatan = CatatanHarian::whereHas('jadwalDetail', function($query) use ($guruId) {
+
+        $catatan = CatatanHarian::whereHas('jadwalDetail', function ($query) use ($guruId) {
                 $query->where('guru_id', $guruId);
             })
             ->findOrFail($id);
-            
+
         $catatan->delete();
-        
+
         return redirect()->route('guru.catatan.index')
-            ->with('success', 'Catatan berhasil dihapus!');
+            ->with('success', 'Catatan mengajar berhasil dihapus.');
     }
 }

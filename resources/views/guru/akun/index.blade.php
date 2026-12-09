@@ -1,36 +1,52 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid py-4 bg-gray-50 min-h-screen">
-    <div class="row justify-content-center">
-        <div class="col-12 col-md-8 col-lg-6">
-            <div class="card border-0 shadow-sm rounded-xl overflow-hidden">
-                <div class="card-header bg-primary text-white py-4 d-flex align-items-center">
-                    <i class="fas fa-user-circle fa-2x me-3"></i>
-                    <h1 class="h4 font-weight-bold mb-0 text-white">DETAIL AKUN</h1>
-                </div>
+@php
+    $user = auth()->user();
+    $nama = $user->nama ?? $user->name ?? 'Pengguna';
+    $initials = collect(explode(' ', trim($nama)))
+        ->filter()
+        ->take(2)
+        ->map(fn ($part) => strtoupper(substr($part, 0, 1)))
+        ->implode('') ?: 'CG';
+@endphp
+<div>
+    <div class="cg-page-header">
+        <div>
+            <h1 class="cg-page-title">Detail Akun</h1>
+            <p class="cg-page-subtitle">Informasi akun guru yang sedang digunakan.</p>
+        </div>
+        <a href="{{ route('pengaturan.index') }}" class="cg-btn cg-btn-primary">Ganti Password</a>
+    </div>
 
-                <div class="card-body p-4 p-md-5">
-                    <div class="list-group">
-                        <div class="list-group-item list-group-item-action py-3">
-                            <small class="text-muted text-uppercase d-block">Email</small>
-                            <p class="font-weight-bold mb-0">{{ auth()->user()->email }}</p>
+    <div class="row">
+        <div class="col-lg-7">
+            <section class="cg-panel" aria-labelledby="heading-info-akun">
+                <div class="cg-panel-header">
+                    <h2 class="cg-panel-title" id="heading-info-akun">Profil Pengguna</h2>
+                    <span class="cg-status-badge cg-status-success">{{ ucfirst($user->role) }}</span>
+                </div>
+                <div class="cg-panel-body">
+                    <div class="d-flex align-items-center gap-3 pb-3 mb-3" style="border-bottom: 1px solid var(--cg-border-subtle);">
+                        <span class="cg-avatar-initial" style="width: 44px; height: 44px; font-size: 16px;" aria-hidden="true">{{ $initials }}</span>
+                        <div>
+                            <div style="font-size: 16px; font-weight: 600; color: var(--cg-ink);">{{ $nama }}</div>
+                            <div style="font-size: 13px; color: var(--cg-body);">{{ $user->email }}</div>
                         </div>
-                        @if(auth()->user()->role) {{-- jika ada role --}}
-                        <div class="list-group-item list-group-item-action py-3">
-                            <small class="text-muted text-uppercase d-block">Role</small>
-                            <p class="font-weight-bold mb-0">{{ ucfirst(auth()->user()->role) }}</p>
-                        </div>
-                        @endif
                     </div>
 
-                    <div class="mt-5">
-                        <a href="{{ route('pengaturan.index') }}" class="btn btn-primary btn-block text-white py-2 shadow-sm">
-                            <i class="fas fa-key me-2"></i> Edit Sandi
-                        </a>
-                    </div>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4" style="color: var(--cg-body); font-weight: 500;">Nama Lengkap</dt>
+                        <dd class="col-sm-8">{{ $nama }}</dd>
+
+                        <dt class="col-sm-4" style="color: var(--cg-body); font-weight: 500;">Email</dt>
+                        <dd class="col-sm-8 cg-mono">{{ $user->email }}</dd>
+
+                        <dt class="col-sm-4" style="color: var(--cg-body); font-weight: 500;">Peran</dt>
+                        <dd class="col-sm-8 mb-0">{{ ucfirst($user->role) }}</dd>
+                    </dl>
                 </div>
-            </div>
+            </section>
         </div>
     </div>
 </div>

@@ -1,166 +1,121 @@
 @extends('layouts.app')
 
-@section('title', $title)
-
 @section('content')
-<div class="container-fluid py-4">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header pb-0">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h6>Tambah Catatan Harian</h6>
-                        <a href="{{ route('guru.catatan.index') }}" class="btn btn-sm btn-secondary">
-                            <i class="fas fa-arrow-left"></i> Kembali
-                        </a>
+<div>
+    <div class="cg-page-header">
+        <div>
+            <h1 class="cg-page-title">Tambah Catatan Harian</h1>
+            <p class="cg-page-subtitle">Catat materi, kehadiran siswa, dan tugas untuk sesi mengajar Anda.</p>
+        </div>
+        <a href="{{ route('guru.catatan.index') }}" class="cg-btn cg-btn-secondary">Kembali ke Riwayat Catatan</a>
+    </div>
+
+    <div class="cg-panel">
+        <div class="cg-panel-body">
+            @if ($jadwal->isEmpty())
+                <div class="alert alert-warning mb-4" role="alert">
+                    Anda belum memiliki jadwal mengajar yang terdaftar. Hubungi admin untuk menambahkan jadwal terlebih dahulu.
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="alert alert-danger mb-4" role="alert">
+                    <strong>Periksa kembali isian formulir:</strong>
+                    <ul class="mb-0 mt-1">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form action="{{ route('guru.catatan.store') }}" method="POST" id="catatanForm">
+                @csrf
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-7">
+                        <label for="jadwal_detail_id" class="form-label">Jadwal Mengajar *</label>
+                        <select id="jadwal_detail_id" name="jadwal_detail_id"
+                                class="form-select @error('jadwal_detail_id') is-invalid @enderror" required>
+                            <option value="">Pilih jadwal mengajar</option>
+                            @foreach ($jadwal as $j)
+                                @php
+                                    $namaMapel = $j->mataPelajaranKelas->mataPelajaran->nama_mapel ?? 'Mata Pelajaran';
+                                    $namaKelas = $j->mataPelajaranKelas->kelas->nama_kelas ?? '-';
+                                @endphp
+                                <option value="{{ $j->id }}"
+                                    {{ (string) old('jadwal_detail_id', $selectedJadwal->id ?? '') === (string) $j->id ? 'selected' : '' }}>
+                                    {{ $j->hari }} | {{ \Carbon\Carbon::parse($j->waktu_mulai)->format('H:i') }}-{{ \Carbon\Carbon::parse($j->waktu_selesai)->format('H:i') }} | {{ $namaMapel }} ({{ $namaKelas }})
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('jadwal_detail_id')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-md-5">
+                        <label for="tanggal" class="form-label">Tanggal Mengajar *</label>
+                        <input type="date" id="tanggal" name="tanggal"
+                               class="form-control @error('tanggal') is-invalid @enderror"
+                               value="{{ old('tanggal', date('Y-m-d')) }}"
+                               max="{{ date('Y-m-d') }}" required>
+                        @error('tanggal')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
                 </div>
-                
-                <div class="card-body">
-                    <form action="{{ route('guru.catatan.store') }}" method="POST" id="catatanForm">
-                        @csrf
-                        
-                        @if($errors->any())
-                        <div class="alert alert-danger">
-                            <ul class="mb-0">
-                                @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                        @endif
-                        
-                        <div class="row mb-4">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="form-control-label">Pilih Jadwal Mengajar *</label>
-                                    <select name="jadwal_detail_id" class="form-control @error('jadwal_detail_id') is-invalid @enderror" required>
-                                        <option value="">-- Pilih Jadwal --</option>
-                                        @foreach($jadwal as $j)
-                                            <option value="{{ $j->id }}" 
-                                                {{ (old('jadwal_detail_id') == $j->id) || ($selectedJadwal && $selectedJadwal->id == $j->id) ? 'selected' : '' }}>
-                                                {{ $j->hari }} | {{ date('H:i', strtotime($j->jam_mulai)) }}-{{ date('H:i', strtotime($j->jam_selesai)) }} | 
-                                                {{ $j->mataPelajaranKelas->nama_mapel ?? 'N/A' }} - {{ $j->mataPelajaranKelas->kelas ?? 'N/A' }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    @error('jadwal_detail_id')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                    <small class="text-muted">Pilih jadwal yang akan dibuatkan catatan</small>
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="form-control-label">Tanggal Mengajar *</label>
-                                    <input type="date" name="tanggal" 
-                                           class="form-control @error('tanggal') is-invalid @enderror"
-                                           value="{{ old('tanggal', date('Y-m-d')) }}" 
-                                           max="{{ date('Y-m-d') }}"
-                                           required>
-                                    @error('tanggal')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                    <small class="text-muted">Tanggal ketika mengajar (maksimal hari ini)</small>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="form-group mb-4">
-                            <label class="form-control-label">Materi Pokok *</label>
-                            <input type="text" name="materi" 
-                                   class="form-control @error('materi') is-invalid @enderror"
-                                   value="{{ old('materi') }}"
-                                   placeholder="Contoh: Teorema Pythagoras, Sistem Pencernaan, dll."
-                                   required>
-                            @error('materi')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                            <small class="text-muted">Ringkasan materi yang diajarkan</small>
-                        </div>
-                        
-                        <div class="form-group mb-4">
-                            <label class="form-control-label">Keterangan / Pencapaian Pembelajaran</label>
-                            <textarea name="keterangan" 
-                                      class="form-control @error('keterangan') is-invalid @enderror"
-                                      rows="4"
-                                      placeholder="Deskripsikan kegiatan pembelajaran, pencapaian siswa, kendala, dan solusi...">{{ old('keterangan') }}</textarea>
-                            @error('keterangan')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                            <small class="text-muted">Detail pelaksanaan pembelajaran</small>
-                        </div>
-                        
-                        <div class="row mb-4">
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="form-control-label">Kehadiran Siswa</label>
-                                    <input type="number" name="kehadiran_siswa" 
-                                           class="form-control @error('kehadiran_siswa') is-invalid @enderror"
-                                           value="{{ old('kehadiran_siswa') }}"
-                                           min="0"
-                                           placeholder="Jumlah siswa yang hadir">
-                                    @error('kehadiran_siswa')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                    <small class="text-muted">Isi dengan jumlah siswa yang hadir (opsional)</small>
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-6">
-                                <div class="form-group">
-                                    <label class="form-control-label">Tugas yang Diberikan</label>
-                                    <textarea name="tugas" 
-                                              class="form-control @error('tugas') is-invalid @enderror"
-                                              rows="2"
-                                              placeholder="Tugas/PR yang diberikan kepada siswa...">{{ old('tugas') }}</textarea>
-                                    @error('tugas')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                    <small class="text-muted">Tugas rumah atau pekerjaan kelas (opsional)</small>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="alert alert-info">
-                                    <h6 class="alert-heading">
-                                        <i class="fas fa-lightbulb"></i> Tips
-                                    </h6>
-                                    <ul class="mb-0">
-                                        <li>Pastikan materi sesuai dengan RPP</li>
-                                        <li>Catat kendala yang dihadapi</li>
-                                        <li>Isi kehadiran untuk monitoring</li>
-                                        <li>Simpan dengan data yang valid</li>
-                                    </ul>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="alert alert-warning">
-                                    <h6 class="alert-heading">
-                                        <i class="fas fa-exclamation-triangle"></i> Perhatian
-                                    </h6>
-                                    <p class="mb-0">
-                                        Catatan tidak dapat diedit setelah disimpan kecuali oleh Anda sendiri.
-                                        Pastikan data sudah benar sebelum menyimpan.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="d-flex justify-content-end mt-4">
-                            <button type="reset" class="btn btn-secondary me-2">
-                                <i class="fas fa-redo"></i> Reset
-                            </button>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save"></i> Simpan Catatan
-                            </button>
-                        </div>
-                    </form>
+
+                <div class="mb-3">
+                    <label for="materi" class="form-label">Materi Pokok *</label>
+                    <input type="text" id="materi" name="materi"
+                           class="form-control @error('materi') is-invalid @enderror"
+                           value="{{ old('materi') }}"
+                           placeholder="Contoh: Persamaan Linear Dua Variabel" required>
+                    @error('materi')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
-            </div>
+
+                <div class="mb-3">
+                    <label for="keterangan" class="form-label">Keterangan / Pencapaian Pembelajaran</label>
+                    <textarea id="keterangan" name="keterangan" rows="4"
+                              class="form-control @error('keterangan') is-invalid @enderror"
+                              placeholder="Catat jalannya pembelajaran, pencapaian siswa, atau kendala di kelas (opsional)">{{ old('keterangan') }}</textarea>
+                    @error('keterangan')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label for="kehadiran_siswa" class="form-label">Jumlah Siswa Hadir</label>
+                        <input type="number" id="kehadiran_siswa" name="kehadiran_siswa"
+                               class="form-control @error('kehadiran_siswa') is-invalid @enderror"
+                               value="{{ old('kehadiran_siswa') }}" min="0" max="200" placeholder="Opsional">
+                        @error('kehadiran_siswa')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-md-8">
+                        <label for="tugas" class="form-label">Tugas yang Diberikan</label>
+                        <textarea id="tugas" name="tugas" rows="2"
+                                  class="form-control @error('tugas') is-invalid @enderror"
+                                  placeholder="Tugas kelas atau pekerjaan rumah (opsional)">{{ old('tugas') }}</textarea>
+                        @error('tugas')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                    <a href="{{ route('guru.catatan.index') }}" class="cg-btn cg-btn-secondary">Batal</a>
+                    <button type="submit" class="cg-btn cg-btn-primary" id="btn-simpan-catatan" @if($jadwal->isEmpty()) disabled @endif>
+                        Simpan Catatan
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -168,32 +123,14 @@
 
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Set max date to today
-        const today = new Date().toISOString().split('T')[0];
-        document.querySelector('input[name="tanggal"]').setAttribute('max', today);
-        
-        // Form validation
-        const form = document.getElementById('catatanForm');
-        form.addEventListener('submit', function(e) {
-            const jadwalSelect = document.querySelector('select[name="jadwal_detail_id"]');
-            if (!jadwalSelect.value) {
-                e.preventDefault();
-                alert('Silakan pilih jadwal mengajar!');
-                jadwalSelect.focus();
-                return false;
-            }
-            
-            const materiInput = document.querySelector('input[name="materi"]');
-            if (!materiInput.value.trim()) {
-                e.preventDefault();
-                alert('Silakan isi materi pokok!');
-                materiInput.focus();
-                return false;
-            }
-            
-            return true;
+    (function () {
+        var form = document.getElementById('catatanForm');
+        var btn = document.getElementById('btn-simpan-catatan');
+        if (!form || !btn) return;
+        form.addEventListener('submit', function () {
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
         });
-    });
+    })();
 </script>
 @endpush

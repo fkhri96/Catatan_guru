@@ -1,143 +1,81 @@
 @extends('layouts.app')
 
-@section('title', $title)
-
 @section('content')
-<div class="container-fluid py-4">
-    <div class="row">
-        <div class="col-12">
-            <div class="card mb-4">
-                <div class="card-header pb-0">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h6>Jadwal Mengajar - {{ $user->nama }}</h6>
-                        <div>
-                            <span class="badge bg-gradient-info">
-                                {{ count($jadwalPerHari) }} Hari Mengajar
-                            </span>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="card-body px-0 pt-0 pb-2">
-                    @if(!empty($jadwalPerHari))
-                        @foreach(['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'] as $hari)
-                            @if(isset($jadwalPerHari[$hari]) && count($jadwalPerHari[$hari]) > 0)
-                            <div class="card m-3 border">
-                                <div class="card-header bg-gradient-info text-white">
-                                    <h5 class="mb-0">
-                                        <i class="fas fa-calendar-day"></i> {{ $hari }}
-                                        <span class="badge bg-white text-info ms-2">
-                                            {{ count($jadwalPerHari[$hari]) }} Jadwal
-                                        </span>
-                                    </h5>
-                                </div>
-                                
-                                <div class="card-body">
-                                    <div class="row">
-                                        @foreach($jadwalPerHari[$hari] as $jadwal)
-                                        <div class="col-md-6 mb-3">
-                                            <div class="card border shadow-sm">
-                                                <div class="card-body">
-                                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                                        <h6 class="card-title mb-0 text-primary">
-                                                            {{ $jadwal->mataPelajaranKelas->nama_mapel ?? 'Mata Pelajaran' }}
-                                                        </h6>
-                                                        <span class="badge bg-gradient-primary">
-                                                            Jam ke {{ $jadwal->jam_ke_mulai }}-{{ $jadwal->jam_ke_selesai }}
-                                                        </span>
-                                                    </div>
-                                                    
-                                                    <div class="mb-2">
-                                                        <p class="mb-1">
-                                                            <i class="fas fa-clock text-warning"></i>
-                                                            <strong>{{ date('H:i', strtotime($jadwal->waktu_mulai)) }} - {{ date('H:i', strtotime($jadwal->waktu_selesai)) }}</strong>
-                                                        </p>
-                                                        <p class="mb-1">
-                                                            <i class="fas fa-users text-info"></i>
-                                                            Kelas: <strong>{{ $jadwal->mataPelajaranKelas->kelas ?? '' }}</strong>
-                                                        </p>
-                                                        <p class="mb-1">
-                                                            <i class="fas fa-door-open text-success"></i>
-                                                            Ruangan: <strong>{{ $jadwal->mataPelajaranKelas->ruangan ?? '' }}</strong>
-                                                        </p>
-                                                        @if($jadwal->mataPelajaranKelas->semester ?? false)
-                                                        <p class="mb-0">
-                                                            <i class="fas fa-book text-secondary"></i>
-                                                            Semester: {{ $jadwal->mataPelajaranKelas->semester }}
-                                                        </p>
-                                                        @endif
-                                                    </div>
-                                                    
-                                                    <div class="d-flex justify-content-between align-items-center mt-3">
-                                                        <small class="text-muted">
-                                                            ID: {{ $jadwal->id }}
-                                                        </small>
-                                                        <div>
-                                                            <a href="{{ route('guru.catatan.create.withjadwal', $jadwal->id) }}" 
-                                                               class="btn btn-sm btn-success">
-                                                                <i class="fas fa-plus-circle"></i> Catatan
-                                                            </a>
-                                                            <a href="{{ route('guru.absensi.kelas') }}" 
-                                                               class="btn btn-sm btn-warning ms-1">
-                                                                <i class="fas fa-clipboard-list"></i> Absen
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        @endforeach
-                                    </div>
-                                </div>
-                            </div>
-                            @endif
-                        @endforeach
-                    @else
-                    <div class="text-center py-5">
-                        <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
-                        <h4 class="text-muted">Belum Ada Jadwal Mengajar</h4>
-                        <p class="text-muted">Silakan hubungi administrator untuk mendapatkan jadwal mengajar.</p>
-                        <a href="{{ route('guru.dashboard') }}" class="btn btn-primary mt-3">
-                            <i class="fas fa-arrow-left"></i> Kembali ke Dashboard
-                        </a>
-                    </div>
-                    @endif
-                </div>
-                
-                @if(!empty($jadwalPerHari))
-                <div class="card-footer">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <p class="mb-0">
-                                <i class="fas fa-info-circle text-info"></i>
-                                Total: {{ collect($jadwalPerHari)->flatten(1)->count() }} jadwal mengajar
-                            </p>
-                        </div>
-                        <div class="col-md-6 text-end">
-                            <small class="text-muted">
-                                Terakhir update: {{ date('d/m/Y H:i') }}
-                            </small>
-                        </div>
-                    </div>
-                </div>
-                @endif
-            </div>
+@php
+    $totalSesi = collect($jadwalPerHari)->flatten(1)->count();
+@endphp
+<div>
+    <div class="cg-page-header">
+        <div>
+            <h1 class="cg-page-title">Jadwal Mengajar</h1>
+            <p class="cg-page-subtitle">{{ $user->nama }} &middot; {{ count($jadwalPerHari) }} hari mengajar ({{ $totalSesi }} sesi per minggu).</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('guru.absensi.kelas') }}" class="cg-btn cg-btn-secondary">Absensi Siswa</a>
+            <a href="{{ route('guru.catatan.create') }}" class="cg-btn cg-btn-primary">Buat Catatan</a>
         </div>
     </div>
+
+    @if (!empty($jadwalPerHari))
+        <div class="d-flex flex-column gap-4">
+            @foreach (['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as $hari)
+                @if (isset($jadwalPerHari[$hari]) && count($jadwalPerHari[$hari]) > 0)
+                    <section class="cg-panel" aria-labelledby="hari-{{ strtolower($hari) }}">
+                        <div class="cg-panel-header">
+                            <h2 class="cg-panel-title" id="hari-{{ strtolower($hari) }}">{{ $hari }}</h2>
+                            <span class="cg-status-badge cg-status-neutral">{{ count($jadwalPerHari[$hari]) }} sesi</span>
+                        </div>
+                        <div>
+                            @foreach ($jadwalPerHari[$hari] as $jadwal)
+                                @php
+                                    $namaMapel = $jadwal->mataPelajaranKelas->mataPelajaran->nama_mapel ?? 'Mata Pelajaran';
+                                    $namaKelas = $jadwal->mataPelajaranKelas->kelas->nama_kelas ?? '-';
+                                    $semester = $jadwal->mataPelajaranKelas->semester ?? null;
+                                    $kelasId = $jadwal->mataPelajaranKelas->kelas_id ?? null;
+                                @endphp
+                                <div class="cg-list-row">
+                                    <div>
+                                        <div style="font-weight: 600; font-size: 14px; color: var(--cg-ink);">
+                                            {{ $namaMapel }}
+                                            <span style="font-weight: 400; color: var(--cg-body);">({{ $namaKelas }})</span>
+                                        </div>
+                                        <div class="mt-1 d-flex flex-wrap align-items-center gap-2" style="font-size: 12px; color: var(--cg-body);">
+                                            <span class="cg-mono">
+                                                {{ \Carbon\Carbon::parse($jadwal->waktu_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($jadwal->waktu_selesai)->format('H:i') }}
+                                            </span>
+                                            @if ($jadwal->jam_ke_mulai && $jadwal->jam_ke_selesai)
+                                                <span class="cg-status-badge cg-status-neutral">Jam ke {{ $jadwal->jam_ke_mulai }}-{{ $jadwal->jam_ke_selesai }}</span>
+                                            @endif
+                                            @if ($semester)
+                                                <span>Semester {{ $semester }}</span>
+                                            @endif
+                                        </div>
+                                    </div>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <a href="{{ route('guru.catatan.create.withjadwal', $jadwal->id) }}"
+                                           class="cg-btn cg-btn-primary cg-btn-sm">
+                                            Isi Catatan
+                                        </a>
+                                        <a href="{{ $kelasId ? route('guru.absensi.form', $kelasId) : route('guru.absensi.kelas') }}"
+                                           class="cg-btn cg-btn-secondary cg-btn-sm">
+                                            Isi Absensi
+                                        </a>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </section>
+                @endif
+            @endforeach
+        </div>
+    @else
+        <div class="cg-panel">
+            <div class="cg-empty-state">
+                <h3>Belum ada jadwal mengajar</h3>
+                <p>Jadwal Anda belum diatur oleh admin sekolah. Hubungi administrator jika jadwal seharusnya sudah tersedia.</p>
+                <a href="{{ route('guru.dashboard') }}" class="cg-btn cg-btn-secondary">Kembali ke Dashboard</a>
+            </div>
+        </div>
+    @endif
 </div>
 @endsection
-
-@push('styles')
-<style>
-    .card-hover:hover {
-        transform: translateY(-5px);
-        transition: transform 0.3s ease;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-    }
-    
-    .badge {
-        font-size: 0.75em;
-        padding: 0.35em 0.65em;
-    }
-</style>
-@endpush
