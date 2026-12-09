@@ -26,7 +26,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="{{ asset('sbadmin2/vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet">
     <link href="{{ asset('css/catatan-design.css') }}" rel="stylesheet">
     <script src="{{ asset('js/theme-toggle.js') }}"></script>
@@ -217,9 +217,11 @@
 
         .cg-hero-content h1 {
             margin: 0 0 12px;
-            font-size: clamp(28px, 1.5rem + 1.5vw, 36px);
-            font-weight: 600;
-            line-height: 1.25;
+            font-family: var(--cg-font-display);
+            font-size: clamp(30px, 1.6rem + 1.8vw, 42px);
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.01em;
             color: #FFFFFF;
         }
 
@@ -346,8 +348,9 @@
 
         .cg-section-title {
             margin: 0 0 12px;
-            font-size: 24px;
-            font-weight: 600;
+            font-family: var(--cg-font-display);
+            font-size: clamp(24px, 1.3rem + 0.8vw, 28px);
+            font-weight: 700;
             line-height: 1.25;
             color: var(--cg-ink);
         }

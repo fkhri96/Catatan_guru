@@ -52,8 +52,9 @@
     --cg-danger-fg: #82071E;
     --cg-danger-border: #FF8182;
 
-    /* Typography */
-    --cg-font-sans: 'Mona Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    /* Typography: Plus Jakarta Sans (UI/body/dashboard) + Lora (judul beranda sekolah) */
+    --cg-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --cg-font-display: 'Lora', Georgia, 'Times New Roman', serif;
     --cg-font-mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
 
     /* Spacing scale (4px base) */
@@ -689,9 +690,10 @@ textarea:disabled,
 
 .cg-page-title {
     margin: 0;
-    font-size: clamp(20px, 1.2rem + 0.8vw, 24px);
-    font-weight: 600;
+    font-size: clamp(20px, 1.2rem + 0.8vw, 26px);
+    font-weight: 700;
     line-height: 1.25;
+    letter-spacing: -0.015em;
     color: var(--cg-ink);
 }
 
