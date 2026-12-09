@@ -195,7 +195,7 @@
         .cg-hero-scrim {
             position: absolute;
             inset: 0;
-            background: rgba(25, 31, 27, 0.76);
+            background: rgba(15, 23, 42, 0.76);
         }
 
         .cg-hero-inner {
@@ -212,7 +212,7 @@
             margin: 0 0 8px;
             font-size: 13px;
             font-weight: 600;
-            color: #A4AEA6;
+            color: #CBD5E1;
         }
 
         .cg-hero-content h1 {
@@ -227,7 +227,7 @@
             margin: 0 0 24px;
             font-size: 16px;
             line-height: 1.5;
-            color: #F6FAF7;
+            color: #F1F5F9;
         }
 
         .cg-hero-cta {
@@ -237,24 +237,24 @@
         }
 
         .cg-hero-cta .cg-btn-primary {
-            background-color: #1F883D;
+            background-color: #0969DA;
             color: #FFFFFF;
             border-color: rgba(255, 255, 255, 0.2);
         }
 
         .cg-hero-cta .cg-btn-primary:hover {
-            background-color: #196C2E;
+            background-color: #0550AE;
             color: #FFFFFF;
         }
 
         .cg-hero-cta .cg-btn-outline-hero {
-            background-color: rgba(25, 31, 27, 0.55);
+            background-color: rgba(15, 23, 42, 0.6);
             color: #FFFFFF;
-            border: 1px solid #A4AEA6;
+            border: 1px solid #CBD5E1;
         }
 
         .cg-hero-cta .cg-btn-outline-hero:hover {
-            background-color: #232A25;
+            background-color: #1E293B;
             color: #FFFFFF;
             border-color: #FFFFFF;
             text-decoration: none;
@@ -441,7 +441,7 @@
         }
 
         .cg-footer-links a {
-            color: #A4AEA6;
+            color: #CBD5E1;
             text-decoration: none;
             display: inline-block;
             padding: 2px 0;

@@ -7,10 +7,10 @@
 :root {
     color-scheme: light;
 
-    /* Core colors from DESIGN.md */
-    --cg-primary: #1F883D;
-    --cg-primary-hover: #196C2E;
-    --cg-primary-active: #14532D;
+    /* Core colors: primary blue (#0969DA dari DESIGN.md) + netral monokromatik */
+    --cg-primary: #0969DA;
+    --cg-primary-hover: #0550AE;
+    --cg-primary-active: #033D8B;
     --cg-on-primary: #FFFFFF;
 
     --cg-canvas: #FFFFFF;
@@ -20,14 +20,14 @@
     --cg-body: #59636E;
     --cg-border: #D1D9E0;
     --cg-border-subtle: #E4E5E5;
-    --cg-focus: #1F883D;
+    --cg-focus: #0969DA;
 
-    /* Header / navigation chrome (dark contrast zone) */
-    --cg-header-bg: #191F1B;
-    --cg-header-surface: #232A25;
+    /* Header / navigation chrome (biru gelap slate kontras dengan konten terang) */
+    --cg-header-bg: #0F172A;
+    --cg-header-surface: #1E293B;
     --cg-header-fg: #FFFFFF;
-    --cg-header-muted: #A4AEA6;
-    --cg-header-border: #353D37;
+    --cg-header-muted: #CBD5E1;
+    --cg-header-border: #334155;
 
     /* Interactive link accent */
     --cg-link: #0969DA;
@@ -88,28 +88,28 @@
 [data-theme="dark"] {
     color-scheme: dark;
 
-    --cg-primary: #239944;
-    --cg-primary-hover: #2CB352;
-    --cg-primary-active: #1F883D;
-    --cg-on-primary: #0B0B0C;
+    --cg-primary: #1F6FEB;
+    --cg-primary-hover: #0969DA;
+    --cg-primary-active: #0550AE;
+    --cg-on-primary: #FFFFFF;
 
-    --cg-canvas: #0C130F;
-    --cg-surface: #1B211D;
-    --cg-surface-raised: #272D29;
-    --cg-ink: #F6FAF7;
-    --cg-body: #9DA29F;
-    --cg-border: #333935;
-    --cg-border-subtle: #272D29;
-    --cg-focus: #239944;
+    --cg-canvas: #0B1220;
+    --cg-surface: #162032;
+    --cg-surface-raised: #223047;
+    --cg-ink: #F1F5F9;
+    --cg-body: #94A3B8;
+    --cg-border: #2D3C54;
+    --cg-border-subtle: #1E293B;
+    --cg-focus: #60A5FA;
 
-    --cg-header-bg: #111714;
-    --cg-header-surface: #1B211D;
-    --cg-header-fg: #F6FAF7;
-    --cg-header-muted: #9DA29F;
-    --cg-header-border: #333935;
+    --cg-header-bg: #080E1A;
+    --cg-header-surface: #162032;
+    --cg-header-fg: #F1F5F9;
+    --cg-header-muted: #CBD5E1;
+    --cg-header-border: #2D3C54;
 
-    --cg-link: #58A6FF;
-    --cg-link-hover: #79C0FF;
+    --cg-link: #60A5FA;
+    --cg-link-hover: #93C5FD;
 
     --cg-success-bg: #12281A;
     --cg-success-fg: #7EE787;

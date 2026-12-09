@@ -9,14 +9,14 @@ Dokumen ini mencatat alasan satu baris untuk setiap keputusan visual utama sesua
 ## Keputusan Visual Utama (Satu Baris per Keputusan)
 
 1. **Warna dasar (`#FFFFFF`, `#F6F8FA`, `#1F2328`, `#59636E`):** Fondasi monokromatik terang dari `DESIGN.md` menjaga keterbacaan tabel jadwal, catatan mengajar, dan formulir absensi dalam penggunaan harian.
-2. **Warna header dan sidebar (`#191F1B` + `#FFFFFF` / `#A4AEA6`):** Zona navigasi gelap memisahkan menu global dari area konten data secara tegas tanpa membutuhkan bayangan tebal.
-3. **Satu aksen utama (`#1F883D`, gelap `#239944` + `#0B0B0C`):** Hijau tunggal hanya dipakai pada tombol aksi utama, indikator menu aktif, dan ring fokus agar titik fokus tiap layar langsung terlihat.
+2. **Warna header dan sidebar (`#0F172A` + `#FFFFFF` / `#CBD5E1`):** Zona navigasi biru-slate gelap memisahkan menu global dari area konten data secara tegas tanpa membutuhkan bayangan tebal.
+3. **Satu aksen utama biru (`#0969DA`, hover `#0550AE`, gelap `#1F6FEB`):** Aksen biru dari `DESIGN.md` (atas permintaan pemilik proyek) dipakai pada tombol aksi utama, indikator menu aktif, dan ring fokus agar titik fokus tiap layar langsung terlihat.
 4. **Tipografi (`Mona Sans` + `ui-monospace`):** `Mona Sans` memberi hierarki judul rapat (`line-height: 1.25`) dan teks isi terbaca (`14px`, `1.5`), sedangkan `ui-monospace` menjaga angka jam, tanggal, dan NIS rata kolom.
 5. **Skala jarak (`4px`–`48px`) & batas lebar (`1280px`):** Kelipatan 4px menciptakan ritme antar panel yang konsisten dan membatasi panjang baris di layar lebar.
 6. **Radius sudut (`0px` panel/input/badge, `6px` tombol):** Sudut tajam menegaskan karakter alat kerja administratif yang rapi, sementara radius 6px membedakan elemen tombol yang bisa diklik.
 7. **Elevasi minimal:** Panel dan tabel tampil datar dengan garis tepi `1px solid #D1D9E0`, sedangkan bayangan mikro hanya dipasang pada tombol agar halaman tidak terasa mengambang (R-12).
 8. **Daftar baris menggantikan kartu seragam:** Catatan harian, jadwal mengajar guru, dan pilih kelas absensi memakai daftar baris (`.cg-list-row`) dan tabel agar mudah dipindai tanpa pengulangan kartu (R-14).
-9. **Komposisi beranda sekolah dengan slot foto (`public/img/sekolah/`):** Banner hero penuh dengan lapisan scrim gelap (`rgba(25, 31, 27, 0.76)`) mengikuti referensi sekolah yang diberikan pemilik sambil menjamin kontras teks putih di atas foto tetap lolos WCAG AA (R-25) dan memudahkan penggantian foto tanpa mengedit kode.
+9. **Komposisi beranda sekolah dengan slot foto (`public/img/sekolah/`):** Banner hero penuh dengan lapisan scrim gelap (`rgba(15, 23, 42, 0.76)`) mengikuti referensi sekolah yang diberikan pemilik sambil menjamin kontras teks putih di atas foto tetap lolos WCAG AA (R-25) dan memudahkan penggantian foto tanpa mengedit kode.
 10. **Ikon dan avatar:** Ikon FontAwesome hanya dipakai sebagai penanda fungsional navigasi dan kontak tanpa ikon dekoratif AI atau emoji, sementara avatar pengguna memakai inisial nama asli (R-04, R-23).
 11. **Gerakan minimal (`MOTION 1`):** Transisi dibatasi 150ms pada warna/border saat hover dan dimatikan sepenuhnya saat `prefers-reduced-motion: reduce` aktif (R-19, R-39).
-12. **Aksesibilitas fokus & kontras (`DESIGN.md` vs R-25/R-32):** Indikator `:focus-visible` `2px solid #1F883D` dipertahankan pada seluruh kontrol interaktif dan `#A4AEA6` dibatasi hanya pada latar gelap `#191F1B` agar semua teks memenuhi rasio minimum 4,5:1.
+12. **Aksesibilitas fokus & kontras (`DESIGN.md` vs R-25/R-32):** Indikator `:focus-visible` `2px solid #0969DA` (gelap `#60A5FA`) dipertahankan pada seluruh kontrol interaktif dan seluruh pasangan warna biru diverifikasi lolos rasio kontras minimum 4,5:1.

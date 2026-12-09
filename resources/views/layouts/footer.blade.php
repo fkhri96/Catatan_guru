@@ -16,7 +16,7 @@
             title: "Sukses",
             text: @json(session('success')),
             icon: "success",
-            confirmButtonColor: "#1F883D"
+            confirmButtonColor: "#0969DA"
         });
     </script>
     @endsession
@@ -27,7 +27,7 @@
             title: "Gagal",
             text: @json(session('error')),
             icon: "error",
-            confirmButtonColor: "#1F883D"
+            confirmButtonColor: "#0969DA"
         });
     </script>
     @endsession

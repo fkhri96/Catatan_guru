@@ -15,7 +15,7 @@
     <style>
         /*
          * Design Read: halaman masuk untuk guru dan admin Catatan Guru.
-         * Mengikuti DESIGN.md (panel merek gelap #191F1B + formulir datar 0px).
+         * Mengikuti DESIGN.md dengan aksen biru (#0969DA) dan panel gelap #0F172A.
          * Dial: ENERGY 1 / RHYTHM 1 / MOTION 1.
          */
         .cg-login {
@@ -378,7 +378,7 @@
             title: 'Sukses',
             text: @json(session('success')),
             icon: 'success',
-            confirmButtonColor: '#1F883D'
+            confirmButtonColor: '#0969DA'
         });
     </script>
 @endif
