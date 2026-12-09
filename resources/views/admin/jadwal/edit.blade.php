@@ -1,157 +1,150 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Jadwal Mengajar')
-
 @section('content')
-<div class="container-fluid py-4">
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-header pb-0">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h6>Edit Jadwal Mengajar</h6>
-                        <a href="{{ route('admin.jadwal.index') }}" class="btn btn-sm btn-secondary">
-                            <i class="fas fa-arrow-left"></i> Kembali
-                        </a>
+@php
+    $waktuMulaiVal = old('waktu_mulai', \Carbon\Carbon::parse($jadwal->waktu_mulai)->format('H:i'));
+    $waktuSelesaiVal = old('waktu_selesai', \Carbon\Carbon::parse($jadwal->waktu_selesai)->format('H:i'));
+@endphp
+<div>
+    <div class="cg-page-header">
+        <div>
+            <h1 class="cg-page-title">Edit Jadwal Mengajar</h1>
+            <p class="cg-page-subtitle">Perbarui guru, mata pelajaran, hari, atau jam pelajaran.</p>
+        </div>
+        <a href="{{ route('admin.jadwal.index') }}" class="cg-btn cg-btn-secondary">Kembali ke Daftar Jadwal</a>
+    </div>
+
+    <div class="cg-panel">
+        <div class="cg-panel-body">
+            @if ($errors->any())
+                <div class="alert alert-danger mb-4" role="alert">
+                    <strong>Periksa kembali isian formulir:</strong>
+                    <ul class="mb-0 mt-1">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <div id="edit-jadwal-error" class="alert alert-danger d-none mb-4" role="alert"></div>
+
+            <form action="{{ route('admin.jadwal.update', $jadwal->id) }}" method="POST" id="editJadwalForm">
+                @csrf
+                @method('PUT')
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="guru_id" class="form-label">Guru Pengajar *</label>
+                        <select id="guru_id" name="guru_id" class="form-select @error('guru_id') is-invalid @enderror" required>
+                            <option value="">Pilih guru</option>
+                            @foreach ($guruList as $guru)
+                                <option value="{{ $guru->id }}" {{ old('guru_id', $jadwal->guru_id) == $guru->id ? 'selected' : '' }}>
+                                    {{ $guru->nama }} ({{ $guru->email }})
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('guru_id')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="mata_pelajaran_kelas_id" class="form-label">Mata Pelajaran & Kelas *</label>
+                        <select id="mata_pelajaran_kelas_id" name="mata_pelajaran_kelas_id" class="form-select @error('mata_pelajaran_kelas_id') is-invalid @enderror" required>
+                            <option value="">Pilih mata pelajaran dan kelas</option>
+                            @foreach ($mataPelajaranKelasList as $mpk)
+                                <option value="{{ $mpk->id }}" {{ old('mata_pelajaran_kelas_id', $jadwal->mata_pelajaran_kelas_id) == $mpk->id ? 'selected' : '' }}>
+                                    {{ $mpk->mataPelajaran->nama_mapel ?? 'Mapel' }} - {{ $mpk->kelas->nama_kelas ?? 'Kelas' }} ({{ $mpk->guru->nama ?? '-' }})
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('mata_pelajaran_kelas_id')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
                 </div>
-                
-                <div class="card-body">
-                    <form action="{{ route('admin.jadwal.update', $jadwal->id) }}" method="POST" id="editJadwalForm">
-                        @csrf
-                        @method('PUT')
-                        
-                        @if($errors->any())
-                        <div class="alert alert-danger">
-                            <ul class="mb-0">
-                                @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                                @endforeach
-                            </ul>
-                        </div>
-                        @endif
-                        
-                        <div class="row mb-3">
-                            <div class="col-md-12">
-                                <div class="form-group">
-                                    <label class="form-control-label">Mata Pelajaran *</label>
-                                    
-                                    {{-- PERBAIKAN: Gunakan $mataPelajaranList, bukan $mapelKelas --}}
-                                    @if(isset($mataPelajaranList) && $mataPelajaranList->count() > 0)
-                                    <select name="mapel_id" 
-                                            class="form-control @error('mapel_id') is-invalid @enderror"
-                                            required>
-                                        <option value="">-- Pilih Mata Pelajaran --</option>
-                                        @foreach($mataPelajaranList as $mapel)
-                                            <option value="{{ $mapel->id }}" 
-                                                {{ (old('mapel_id', $jadwal->mapel_id) == $mapel->id) ? 'selected' : '' }}>
-                                                {{ $mapel->nama_mapel }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                    @else
-                                    <div class="alert alert-warning">
-                                        <i class="fas fa-exclamation-triangle"></i> 
-                                        Tidak ada data mata pelajaran.
-                                    </div>
-                                    @endif
-                                    
-                                    @error('mapel_id')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="row mb-3">
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label class="form-control-label">Hari *</label>
-                                    <select name="hari" 
-                                            class="form-control @error('hari') is-invalid @enderror"
-                                            required>
-                                        <option value="">-- Pilih Hari --</option>
-                                        <option value="Senin" {{ (old('hari', $jadwal->hari) == 'Senin') ? 'selected' : '' }}>Senin</option>
-                                        <option value="Selasa" {{ (old('hari', $jadwal->hari) == 'Selasa') ? 'selected' : '' }}>Selasa</option>
-                                        <option value="Rabu" {{ (old('hari', $jadwal->hari) == 'Rabu') ? 'selected' : '' }}>Rabu</option>
-                                        <option value="Kamis" {{ (old('hari', $jadwal->hari) == 'Kamis') ? 'selected' : '' }}>Kamis</option>
-                                        <option value="Jumat" {{ (old('hari', $jadwal->hari) == 'Jumat') ? 'selected' : '' }}>Jumat</option>
-                                        <option value="Sabtu" {{ (old('hari', $jadwal->hari) == 'Sabtu') ? 'selected' : '' }}>Sabtu</option>
-                                    </select>
-                                    @error('hari')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror>
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label class="form-control-label">Jam Mulai *</label>
-                                    {{-- PERBAIKAN: jam_mulai, bukan waktu_mulai --}}
-                                    <input type="time" name="jam_mulai" 
-                                           class="form-control @error('jam_mulai') is-invalid @enderror"
-                                           value="{{ old('waktu_mulai', $jadwal->waktu_mulai) }}"
-                                           required>
-                                    @error('jam_mulai')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror>
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-4">
-                                <div class="form-group">
-                                    <label class="form-control-label">Jam Selesai *</label>
-                                    {{-- PERBAIKAN: jam_selesai, bukan waktu_selesai --}}
-                                    <input type="time" name="jam_selesai" 
-                                           class="form-control @error('jam_selesai') is-invalid @enderror"
-                                           value="{{ old('jam_selesai', $jadwal->jam_selesai) }}"
-                                           required>
-                                    @error('jam_selesai')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Info Jadwal -->
-                        <div class="card border mb-4">
-                            <div class="card-header bg-light">
-                                <h6 class="mb-0">Informasi Jadwal</h6>
-                            </div>
-                            <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <p class="mb-1">
-                                            <strong>ID Jadwal:</strong> {{ $jadwal->id }}
-                                        </p>
-                                        <p class="mb-1">
-                                            <strong>Mata Pelajaran:</strong> 
-                                            {{ $jadwal->mataPelajaran->nama_mapel ?? 'N/A' }}
-                                        </p>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <p class="mb-1">
-                                            <strong>Dibuat:</strong> {{ $jadwal->created_at->format('d/m/Y H:i') }}
-                                        </p>
-                                        <p class="mb-0">
-                                            <strong>Diupdate:</strong> {{ $jadwal->updated_at->format('d/m/Y H:i') }}
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="d-flex justify-content-end mt-4">
-                            <button type="reset" class="btn btn-secondary me-2">
-                                <i class="fas fa-redo"></i> Reset
-                            </button>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save"></i> Update Jadwal
-                            </button>
-                        </div>
-                    </form>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label for="hari" class="form-label">Hari *</label>
+                        <select id="hari" name="hari" class="form-select @error('hari') is-invalid @enderror" required>
+                            <option value="">Pilih hari</option>
+                            @foreach (['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as $h)
+                                <option value="{{ $h }}" {{ old('hari', $jadwal->hari) === $h ? 'selected' : '' }}>{{ $h }}</option>
+                            @endforeach
+                        </select>
+                        @error('hari')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="waktu_mulai" class="form-label">Waktu Mulai *</label>
+                        <input type="time" id="waktu_mulai" name="waktu_mulai"
+                               class="form-control @error('waktu_mulai') is-invalid @enderror"
+                               value="{{ $waktuMulaiVal }}" required>
+                        @error('waktu_mulai')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="waktu_selesai" class="form-label">Waktu Selesai *</label>
+                        <input type="time" id="waktu_selesai" name="waktu_selesai"
+                               class="form-control @error('waktu_selesai') is-invalid @enderror"
+                               value="{{ $waktuSelesaiVal }}" required>
+                        @error('waktu_selesai')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
                 </div>
-            </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-6 col-md-3">
+                        <label for="jam_ke_mulai" class="form-label">Jam Ke Mulai</label>
+                        <input type="number" id="jam_ke_mulai" name="jam_ke_mulai"
+                               class="form-control @error('jam_ke_mulai') is-invalid @enderror"
+                               value="{{ old('jam_ke_mulai', $jadwal->jam_ke_mulai) }}" min="1" max="12">
+                        @error('jam_ke_mulai')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-sm-6 col-md-3">
+                        <label for="jam_ke_selesai" class="form-label">Jam Ke Selesai</label>
+                        <input type="number" id="jam_ke_selesai" name="jam_ke_selesai"
+                               class="form-control @error('jam_ke_selesai') is-invalid @enderror"
+                               value="{{ old('jam_ke_selesai', $jadwal->jam_ke_selesai) }}" min="1" max="12">
+                        @error('jam_ke_selesai')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-sm-6 col-md-3">
+                        <label for="is_aktif" class="form-label">Status</label>
+                        <select id="is_aktif" name="is_aktif" class="form-select">
+                            <option value="1" {{ old('is_aktif', $jadwal->is_aktif ? '1' : '0') == '1' ? 'selected' : '' }}>Aktif</option>
+                            <option value="0" {{ old('is_aktif', $jadwal->is_aktif ? '1' : '0') == '0' ? 'selected' : '' }}>Nonaktif</option>
+                        </select>
+                    </div>
+
+                    <div class="col-sm-6 col-md-3">
+                        <label for="keterangan" class="form-label">Keterangan</label>
+                        <input type="text" id="keterangan" name="keterangan"
+                               class="form-control @error('keterangan') is-invalid @enderror"
+                               value="{{ old('keterangan', $jadwal->keterangan) }}" placeholder="Opsional">
+                        @error('keterangan')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                    <a href="{{ route('admin.jadwal.index') }}" class="cg-btn cg-btn-secondary">Batal</a>
+                    <button type="submit" class="cg-btn cg-btn-primary" id="btn-update-jadwal">Simpan Perubahan</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -159,31 +152,36 @@
 
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const form = document.getElementById('editJadwalForm');
-        const jamMulai = document.querySelector('input[name="jam_mulai"]');
-        const jamSelesai = document.querySelector('input[name="jam_selesai"]');
-        
-        if (jamMulai && jamSelesai) {
-            // Validasi waktu
-            jamSelesai.addEventListener('change', function() {
-                if (jamMulai.value >= jamSelesai.value) {
-                    alert('Jam selesai harus setelah jam mulai!');
-                    jamSelesai.value = '';
-                }
-            });
-            
-            // Form validation
-            form.addEventListener('submit', function(e) {
-                if (jamMulai.value >= jamSelesai.value) {
-                    e.preventDefault();
-                    alert('Jam selesai harus setelah jam mulai!');
-                    jamMulai.focus();
-                    return false;
-                }
-                return true;
-            });
-        }
-    });
+    (function () {
+        var form = document.getElementById('editJadwalForm');
+        var errBox = document.getElementById('edit-jadwal-error');
+        var submitBtn = document.getElementById('btn-update-jadwal');
+        if (!form) return;
+
+        form.addEventListener('submit', function (e) {
+            var mulai = document.getElementById('waktu_mulai').value;
+            var selesai = document.getElementById('waktu_selesai').value;
+            var jMulai = document.getElementById('jam_ke_mulai').value;
+            var jSelesai = document.getElementById('jam_ke_selesai').value;
+            var msg = '';
+
+            if (mulai && selesai && mulai >= selesai) {
+                msg = 'Waktu selesai harus lebih lambat dari waktu mulai.';
+            } else if (jMulai && jSelesai && parseInt(jMulai, 10) > parseInt(jSelesai, 10)) {
+                msg = 'Jam ke selesai tidak boleh lebih kecil dari jam ke mulai.';
+            }
+
+            if (msg) {
+                e.preventDefault();
+                errBox.textContent = msg;
+                errBox.classList.remove('d-none');
+                return;
+            }
+
+            errBox.classList.add('d-none');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Menyimpan...';
+        });
+    })();
 </script>
 @endpush

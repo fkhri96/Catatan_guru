@@ -1,342 +1,248 @@
 @extends('layouts.app')
 
-@section('title', 'Kelola Jadwal Mengajar')
-
 @section('content')
-<div class="container-fluid py-4">
-    <div class="row">
-        <div class="col-12">
-            <div class="card mb-4">
-                <div class="card-header pb-0">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h6>Kelola Jadwal Mengajar</h6>
-                        <div>
-                            <a href="{{ route('admin.mapel.index') }}" class="btn btn-sm btn-info me-2">
-                                <i class="fas fa-book"></i> Mata Pelajaran
-                            </a>
-                            <a href="{{ route('admin.jadwal.create') }}" class="btn btn-sm btn-primary">
-                                <i class="fas fa-plus"></i> Tambah Jadwal
-                            </a>
-                        </div>
-                    </div>
+<div>
+    <div class="cg-page-header">
+        <div>
+            <h1 class="cg-page-title">Kelola Jadwal Mengajar</h1>
+            <p class="cg-page-subtitle">Atur jadwal pelajaran per hari, guru pengajar, dan kelas.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('admin.mapel.index') }}" class="cg-btn cg-btn-secondary">Kelola Mata Pelajaran</a>
+            <a href="{{ route('admin.jadwal.create') }}" class="cg-btn cg-btn-primary">Tambah Jadwal</a>
+        </div>
+    </div>
+
+    <section class="cg-panel mb-4" aria-label="Filter jadwal">
+        <div class="cg-panel-body">
+            <form method="GET" action="{{ route('admin.jadwal.index') }}" class="row g-2 align-items-end">
+                <div class="col-sm-6 col-md-3">
+                    <label for="filter-hari" class="form-label mb-1">Hari</label>
+                    <select id="filter-hari" name="hari" class="form-select">
+                        <option value="">Semua hari</option>
+                        @foreach (['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as $hari)
+                            <option value="{{ $hari }}" {{ request('hari') === $hari ? 'selected' : '' }}>{{ $hari }}</option>
+                        @endforeach
+                    </select>
                 </div>
-                
-                <div class="card-body px-0 pt-0 pb-2">
-                    @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show mx-3" role="alert">
-                        <strong>Sukses!</strong> {{ session('success') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
+                <div class="col-sm-6 col-md-3">
+                    <label for="filter-guru" class="form-label mb-1">Guru</label>
+                    <select id="filter-guru" name="guru_id" class="form-select">
+                        <option value="">Semua guru</option>
+                        @foreach ($guruList as $guru)
+                            <option value="{{ $guru->id }}" {{ (string) request('guru_id') === (string) $guru->id ? 'selected' : '' }}>
+                                {{ $guru->nama }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-sm-6 col-md-3">
+                    <label for="filter-kelas" class="form-label mb-1">Kelas</label>
+                    <select id="filter-kelas" name="kelas_id" class="form-select">
+                        <option value="">Semua kelas</option>
+                        @foreach ($kelasList as $kelas)
+                            <option value="{{ $kelas->id }}" {{ (string) request('kelas_id') === (string) $kelas->id ? 'selected' : '' }}>
+                                {{ $kelas->nama_kelas }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-sm-6 col-md-3 d-flex gap-2">
+                    <button type="submit" class="cg-btn cg-btn-primary flex-fill">Terapkan Filter</button>
+                    @if ($hasFilter)
+                        <a href="{{ route('admin.jadwal.index') }}" class="cg-btn cg-btn-secondary">Reset</a>
                     @endif
-                    
-                    <!-- Filter -->
-                    <div class="card border-0 shadow-none mb-3 mx-3">
-                        <div class="card-body py-2">
-                            <form method="GET" class="row g-2">
-                                <div class="col-md-3">
-                                    <select name="hari" class="form-control form-control-sm">
-                                        <option value="">Semua Hari</option>
-                                        @foreach(['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'] as $hari)
-                                        <option value="{{ $hari }}" {{ request('hari') == $hari ? 'selected' : '' }}>
-                                            {{ $hari }}
-                                        </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="col-md-3">
-                                    <select name="guru_id" class="form-control form-control-sm">
-                                        <option value="">Semua Guru</option>
-                                        @foreach($guruList ?? [] as $guru)
-                                        <option value="{{ $guru->id }}" {{ request('guru_id') == $guru->id ? 'selected' : '' }}>
-                                            {{ $guru->nama }}
-                                        </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="col-md-3">
-                                    <select name="kelas_id" class="form-control form-control-sm">
-                                        <option value="">Semua Kelas</option>
-                                        @foreach($kelasList ?? [] as $kelas)
-                                        <option value="{{ $kelas->id }}" {{ request('kelas_id') == $kelas->id ? 'selected' : '' }}>
-                                            {{ $kelas->nama_kelas }}
-                                        </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="col-md-3">
-                                    <div class="d-flex">
-                                        <button type="submit" class="btn btn-sm btn-primary me-2">
-                                            <i class="fas fa-filter"></i> Filter
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="cg-panel" aria-labelledby="heading-daftar-jadwal">
+        <div class="cg-panel-header">
+            <h2 class="cg-panel-title" id="heading-daftar-jadwal">Daftar Jadwal</h2>
+            <span style="font-size: 12px; color: var(--cg-body);">Total: {{ $jadwal->total() }} jadwal</span>
+        </div>
+
+        @if ($jadwal->count() > 0)
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">No</th>
+                            <th scope="col">Hari & Waktu</th>
+                            <th scope="col">Mata Pelajaran & Kelas</th>
+                            <th scope="col">Guru</th>
+                            <th scope="col">Jam Ke</th>
+                            <th scope="col">Status</th>
+                            <th scope="col" class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($jadwal as $item)
+                            @php
+                                $namaMapel = $item->mataPelajaranKelas->mataPelajaran->nama_mapel ?? 'Belum diatur';
+                                $namaKelas = $item->mataPelajaranKelas->kelas->nama_kelas ?? 'Belum diatur';
+                            @endphp
+                            <tr>
+                                <td class="cg-mono">{{ $jadwal->firstItem() + $loop->index }}</td>
+                                <td>
+                                    <div style="font-weight: 600;">{{ $item->hari }}</div>
+                                    <div class="cg-mono" style="font-size: 12px; color: var(--cg-body);">
+                                        {{ \Carbon\Carbon::parse($item->waktu_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($item->waktu_selesai)->format('H:i') }}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div style="font-weight: 600;">{{ $namaMapel }}</div>
+                                    <div style="font-size: 12px; color: var(--cg-body);">{{ $namaKelas }}</div>
+                                </td>
+                                <td>
+                                    <div>{{ $item->guru->nama ?? 'Belum ditentukan' }}</div>
+                                    <div style="font-size: 12px; color: var(--cg-body);">{{ $item->guru->email ?? '' }}</div>
+                                </td>
+                                <td>
+                                    @if ($item->jam_ke_mulai && $item->jam_ke_selesai)
+                                        <span class="cg-status-badge cg-status-neutral cg-mono">Jam {{ $item->jam_ke_mulai }}-{{ $item->jam_ke_selesai }}</span>
+                                    @else
+                                        <span style="color: var(--cg-body);">-</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if ($item->is_aktif)
+                                        <span class="cg-status-badge cg-status-success">Aktif</span>
+                                    @else
+                                        <span class="cg-status-badge cg-status-neutral">Nonaktif</span>
+                                    @endif
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                        <button type="button"
+                                                class="cg-btn cg-btn-secondary cg-btn-sm"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#detailModal{{ $item->id }}"
+                                                aria-label="Lihat detail jadwal {{ $namaMapel }} hari {{ $item->hari }}">
+                                            Detail
                                         </button>
-                                        <a href="{{ route('admin.jadwal.index') }}" class="btn btn-sm btn-secondary">
-                                            <i class="fas fa-redo"></i> Reset
+                                        <a href="{{ route('admin.jadwal.edit', $item->id) }}"
+                                           class="cg-btn cg-btn-secondary cg-btn-sm"
+                                           aria-label="Edit jadwal {{ $namaMapel }} hari {{ $item->hari }}">
+                                            Edit
                                         </a>
+                                        <button type="button"
+                                                class="btn btn-danger btn-sm"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal{{ $item->id }}"
+                                                aria-label="Hapus jadwal {{ $namaMapel }} hari {{ $item->hari }}">
+                                            Hapus
+                                        </button>
                                     </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                    
-                    @if(isset($jadwal) && $jadwal->count() > 0)
-                    <div class="table-responsive p-3">
-                        <table class="table align-items-center mb-0">
-                            <thead>
-                                <tr>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">No</th>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Hari & Waktu</th>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Guru</th>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Mata Pelajaran & Kelas</th>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Jam Ke</th>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Status</th>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($jadwal as $index => $item)
-                                <tr>
-                                    <td class="ps-4">
-                                        <p class="text-xs font-weight-bold mb-0">{{ $index + 1 }}</p>
-                                    </td>
-                                    <td>
-                                        <div class="d-flex px-2 py-1">
-                                            <div class="d-flex flex-column justify-content-center">
-                                                <h6 class="mb-0 text-sm">
-                                                    <span class="badge bg-gradient-primary">{{ $item->hari }}</span>
-                                                </h6>
-                                                <p class="text-xs text-secondary mb-0">
-                                                    {{ \Carbon\Carbon::parse($item->waktu_mulai)->format('H:i') }} - 
-                                                    {{ \Carbon\Carbon::parse($item->waktu_selesai)->format('H:i') }}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <p class="text-sm font-weight-bold mb-0">
-                                            {{ $item->guru->nama ?? 'N/A' }}
-                                        </p>
-                                        <p class="text-xs text-secondary mb-0">
-                                            {{ $item->guru->email ?? '' }}
-                                        </p>
-                                    </td>
-                                    <td>
-                                        <p class="text-sm font-weight-bold mb-0">
-                                            {{ $item->mataPelajaranKelas->mataPelajaran->nama_mapel ?? 'N/A' }}
-                                        </p>
-                                        <p class="text-xs text-secondary mb-0">
-                                            {{ $item->mataPelajaranKelas->kelas->nama_kelas ?? 'N/A' }}
-                                        </p>
-                                        <small class="text-muted">
-                                            ID: {{ $item->mata_pelajaran_kelas_id }}
-                                        </small>
-                                    </td>
-                                    <td>
-                                        @if($item->jam_ke_mulai && $item->jam_ke_selesai)
-                                        <span class="badge badge-sm bg-gradient-info">
-                                            Jam {{ $item->jam_ke_mulai }} - {{ $item->jam_ke_selesai }}
-                                        </span>
-                                        @else
-                                        <span class="text-xs text-muted">-</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if($item->is_aktif)
-                                        <span class="badge badge-sm bg-gradient-success">
-                                            <i class="fas fa-check-circle"></i> Aktif
-                                        </span>
-                                        @else
-                                        <span class="badge badge-sm bg-gradient-secondary">
-                                            <i class="fas fa-times-circle"></i> Non-Aktif
-                                        </span>
-                                        @endif
-                                    </td>
-                                    <td class="align-middle">
-                                        <div class="btn-group" role="group">
-                                            <button type="button" class="btn btn-sm btn-info" 
-                                                    data-bs-toggle="modal" 
-                                                    data-bs-target="#detailModal{{ $item->id }}"
-                                                    title="Detail">
-                                                <i class="fas fa-eye"></i>
-                                            </button>
-                                            <a href="{{ route('admin.jadwal.edit', $item->id) }}" 
-                                               class="btn btn-sm btn-warning"
-                                               title="Edit">
-                                                <i class="fas fa-edit"></i>
-                                            </a>
-                                            <button type="button" class="btn btn-sm btn-danger" 
-                                                    data-bs-toggle="modal" 
-                                                    data-bs-target="#deleteModal{{ $item->id }}"
-                                                    title="Hapus">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
 
-                                <!-- Modal Detail -->
-                                <div class="modal fade" id="detailModal{{ $item->id }}" tabindex="-1">
-                                    <div class="modal-dialog modal-lg">
-                                        <div class="modal-content">
-                                            <div class="modal-header bg-gradient-info text-white">
-                                                <h5 class="modal-title">Detail Jadwal Mengajar</h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                <div class="row mb-3">
-                                                    <div class="col-md-6">
-                                                        <p><strong>ID Jadwal:</strong> {{ $item->id }}</p>
-                                                        <p><strong>Hari:</strong> {{ $item->hari }}</p>
-                                                        <p><strong>Waktu:</strong> 
-                                                            {{ \Carbon\Carbon::parse($item->waktu_mulai)->format('H:i') }} - 
-                                                            {{ \Carbon\Carbon::parse($item->waktu_selesai)->format('H:i') }}
-                                                        </p>
-                                                        <p><strong>Jam Ke:</strong> 
-                                                            @if($item->jam_ke_mulai && $item->jam_ke_selesai)
-                                                            {{ $item->jam_ke_mulai }} - {{ $item->jam_ke_selesai }}
-                                                            @else
-                                                            -
-                                                            @endif
-                                                        </p>
-                                                    </div>
-                                                    <div class="col-md-6">
-                                                        <p><strong>Status:</strong> 
-                                                            @if($item->is_aktif)
-                                                            <span class="badge bg-success">Aktif</span>
-                                                            @else
-                                                            <span class="badge bg-secondary">Non-Aktif</span>
-                                                            @endif
-                                                        </p>
-                                                        <p><strong>Dibuat:</strong> {{ $item->created_at->format('d/m/Y H:i') }}</p>
-                                                        <p><strong>Diupdate:</strong> {{ $item->updated_at->format('d/m/Y H:i') }}</p>
-                                                    </div>
-                                                </div>
-                                                
-                                                <hr>
-                                                
-                                                <div class="row">
-                                                    <div class="col-md-6">
-                                                        <h6>Informasi Guru</h6>
-                                                        <div class="card">
-                                                            <div class="card-body">
-                                                                <p class="mb-1"><strong>Nama:</strong> {{ $item->guru->nama ?? 'N/A' }}</p>
-                                                                <p class="mb-1"><strong>Email:</strong> {{ $item->guru->email ?? 'N/A' }}</p>
-                                                                <p class="mb-0"><strong>ID:</strong> {{ $item->guru_id }}</p>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-6">
-                                                        <h6>Informasi Mata Pelajaran & Kelas</h6>
-                                                        <div class="card">
-                                                            <div class="card-body">
-                                                                <p class="mb-1"><strong>Mata Pelajaran:</strong> 
-                                                                    {{ $item->mataPelajaranKelas->mataPelajaran->nama_mapel ?? 'N/A' }}
-                                                                </p>
-                                                                <p class="mb-1"><strong>Kelas:</strong> 
-                                                                    {{ $item->mataPelajaranKelas->kelas->nama_kelas ?? 'N/A' }}
-                                                                </p>
-                                                                <p class="mb-0"><strong>Guru Mapel:</strong> 
-                                                                    {{ $item->mataPelajaranKelas->guru->nama ?? 'N/A' }}
-                                                                </p>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                
-                                                @if($item->keterangan)
-                                                <div class="mt-3">
-                                                    <h6>Keterangan</h6>
-                                                    <div class="card">
-                                                        <div class="card-body">
-                                                            {{ $item->keterangan }}
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                @endif
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
+            @if ($jadwal->hasPages())
+                <div class="cg-panel-header" style="border-top: 1px solid var(--cg-border); border-bottom: 0;">
+                    <span style="font-size: 12px; color: var(--cg-body);">
+                        Menampilkan {{ $jadwal->firstItem() }} sampai {{ $jadwal->lastItem() }} dari {{ $jadwal->total() }} jadwal
+                    </span>
+                    <div>{{ $jadwal->links() }}</div>
+                </div>
+            @endif
+        @elseif ($hasFilter)
+            <div class="cg-empty-state">
+                <h3>Tidak ada jadwal yang sesuai filter</h3>
+                <p>Coba ubah pilihan hari, guru, atau kelas, atau tampilkan semua jadwal kembali.</p>
+                <a href="{{ route('admin.jadwal.index') }}" class="cg-btn cg-btn-secondary">Tampilkan Semua Jadwal</a>
+            </div>
+        @else
+            <div class="cg-empty-state">
+                <h3>Belum ada jadwal mengajar</h3>
+                <p>Tambahkan mata pelajaran terlebih dahulu lalu buat jadwal mengajar untuk guru.</p>
+                <div class="d-inline-flex flex-wrap gap-2 justify-content-center">
+                    <a href="{{ route('admin.jadwal.create') }}" class="cg-btn cg-btn-primary">Tambah Jadwal Pertama</a>
+                    <a href="{{ route('admin.mapel.index') }}" class="cg-btn cg-btn-secondary">Kelola Mata Pelajaran</a>
+                </div>
+            </div>
+        @endif
+    </section>
 
-                                <!-- Modal Delete -->
-                                <div class="modal fade" id="deleteModal{{ $item->id }}" tabindex="-1">
-                                    <div class="modal-dialog">
-                                        <div class="modal-content">
-                                            <div class="modal-header bg-gradient-danger text-white">
-                                                <h5 class="modal-title">Konfirmasi Hapus</h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                <p>Apakah Anda yakin ingin menghapus jadwal ini?</p>
-                                                <div class="alert alert-warning">
-                                                    <strong>Data yang akan dihapus:</strong><br>
-                                                    • Hari: {{ $item->hari }}<br>
-                                                    • Waktu: {{ \Carbon\Carbon::parse($item->waktu_mulai)->format('H:i') }} - 
-                                                              {{ \Carbon\Carbon::parse($item->waktu_selesai)->format('H:i') }}<br>
-                                                    • Mata Pelajaran: {{ $item->mataPelajaranKelas->mataPelajaran->nama_mapel ?? 'N/A' }}<br>
-                                                    • Kelas: {{ $item->mataPelajaranKelas->kelas->nama_kelas ?? 'N/A' }}
-                                                </div>
-                                                <p class="text-danger"><small>Aksi ini tidak dapat dibatalkan!</small></p>
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                                                <form action="{{ route('admin.jadwal.destroy', $item->id) }}" method="POST">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-danger">Hapus</button>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                @endforeach
-                            </tbody>
-                        </table>
+    {{-- Modal ditempatkan di luar tabel agar markup HTML valid --}}
+    @foreach ($jadwal as $item)
+        @php
+            $namaMapel = $item->mataPelajaranKelas->mataPelajaran->nama_mapel ?? 'Belum diatur';
+            $namaKelas = $item->mataPelajaranKelas->kelas->nama_kelas ?? 'Belum diatur';
+        @endphp
+
+        <div class="modal fade" id="detailModal{{ $item->id }}" tabindex="-1" aria-labelledby="detailLabel{{ $item->id }}" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title" id="detailLabel{{ $item->id }}">Detail Jadwal Mengajar</h3>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
                     </div>
-                    
-                    <div class="card-footer">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <p class="mb-0 text-sm">
-                                    Menampilkan {{ $jadwal->count() }} dari {{ $jadwal->total() ?? $jadwal->count() }} jadwal
-                                </p>
-                            </div>
-                            <div>
-                                @if(method_exists($jadwal, 'links'))
-                                    {{ $jadwal->links() }}
-                                @endif
-                            </div>
-                        </div>
+                    <div class="modal-body">
+                        <dl class="row mb-0">
+                            <dt class="col-sm-4">Hari & Waktu</dt>
+                            <dd class="col-sm-8">{{ $item->hari }}, {{ \Carbon\Carbon::parse($item->waktu_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($item->waktu_selesai)->format('H:i') }}</dd>
+
+                            <dt class="col-sm-4">Jam Ke</dt>
+                            <dd class="col-sm-8">{{ $item->jam_ke_mulai && $item->jam_ke_selesai ? $item->jam_ke_mulai . ' - ' . $item->jam_ke_selesai : '-' }}</dd>
+
+                            <dt class="col-sm-4">Mata Pelajaran</dt>
+                            <dd class="col-sm-8">{{ $namaMapel }}</dd>
+
+                            <dt class="col-sm-4">Kelas</dt>
+                            <dd class="col-sm-8">{{ $namaKelas }}</dd>
+
+                            <dt class="col-sm-4">Guru Pengajar</dt>
+                            <dd class="col-sm-8">{{ $item->guru->nama ?? '-' }} ({{ $item->guru->email ?? '-' }})</dd>
+
+                            <dt class="col-sm-4">Status</dt>
+                            <dd class="col-sm-8">{{ $item->is_aktif ? 'Aktif' : 'Nonaktif' }}</dd>
+
+                            @if ($item->keterangan)
+                                <dt class="col-sm-4">Keterangan</dt>
+                                <dd class="col-sm-8">{{ $item->keterangan }}</dd>
+                            @endif
+                        </dl>
                     </div>
-                    @else
-                    <div class="text-center py-5">
-                        <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
-                        <h4 class="text-muted">Belum Ada Jadwal</h4>
-                        <p class="text-muted mb-4">Mulai dengan menambahkan jadwal mengajar.</p>
-                        <a href="{{ route('admin.jadwal.create') }}" class="btn btn-primary me-2">
-                            <i class="fas fa-plus"></i> Tambah Jadwal
-                        </a>
-                        <a href="{{ route('admin.mapel.index') }}" class="btn btn-info">
-                            <i class="fas fa-book"></i> Kelola Mata Pelajaran
-                        </a>
+                    <div class="modal-footer">
+                        <a href="{{ route('admin.jadwal.edit', $item->id) }}" class="cg-btn cg-btn-secondary">Edit Jadwal</a>
+                        <button type="button" class="cg-btn cg-btn-primary" data-bs-dismiss="modal">Tutup</button>
                     </div>
-                    @endif
                 </div>
             </div>
         </div>
-    </div>
+
+        <div class="modal fade" id="deleteModal{{ $item->id }}" tabindex="-1" aria-labelledby="deleteLabel{{ $item->id }}" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title" id="deleteLabel{{ $item->id }}">Konfirmasi Hapus Jadwal</h3>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-2">Anda akan menghapus jadwal mengajar berikut:</p>
+                        <div class="alert alert-warning mb-2">
+                            <strong>{{ $namaMapel }} ({{ $namaKelas }})</strong><br>
+                            Hari {{ $item->hari }}, pukul {{ \Carbon\Carbon::parse($item->waktu_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($item->waktu_selesai)->format('H:i') }}<br>
+                            Guru: {{ $item->guru->nama ?? '-' }}
+                        </div>
+                        <p class="mb-0" style="font-size: 12px; color: var(--cg-danger-fg);">Tindakan ini tidak dapat dibatalkan.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="cg-btn cg-btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <form action="{{ route('admin.jadwal.destroy', $item->id) }}" method="POST">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger">Hapus Jadwal</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endforeach
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Inisialisasi tooltip
-        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-            return new bootstrap.Tooltip(tooltipTriggerEl)
-        });
-    });
-</script>
-@endpush

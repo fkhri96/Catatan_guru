@@ -6,22 +6,35 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('mata_pelajaran_kelas', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
+        if (!Schema::hasTable('mata_pelajaran_kelas')) {
+            return;
+        }
+
+        Schema::table('mata_pelajaran_kelas', function (Blueprint $table) {
+            if (!Schema::hasColumn('mata_pelajaran_kelas', 'tahun_ajaran')) {
+                $table->string('tahun_ajaran', 20)->nullable()->after('guru_id');
+            }
+            if (!Schema::hasColumn('mata_pelajaran_kelas', 'semester')) {
+                $table->enum('semester', ['Ganjil', 'Genap'])->nullable()->after('tahun_ajaran');
+            }
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('mata_pelajaran_kelas');
+        if (!Schema::hasTable('mata_pelajaran_kelas')) {
+            return;
+        }
+
+        Schema::table('mata_pelajaran_kelas', function (Blueprint $table) {
+            if (Schema::hasColumn('mata_pelajaran_kelas', 'semester')) {
+                $table->dropColumn('semester');
+            }
+            if (Schema::hasColumn('mata_pelajaran_kelas', 'tahun_ajaran')) {
+                $table->dropColumn('tahun_ajaran');
+            }
+        });
     }
 };

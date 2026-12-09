@@ -1,185 +1,137 @@
 @extends('layouts.app')
 
-@section('title', 'Kelola Mata Pelajaran')
-
 @section('content')
-<div class="container-fluid py-4">
-    <div class="row">
-        <div class="col-12">
-            <div class="card mb-4">
-                <div class="card-header pb-0">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <h6>Daftar Mata Pelajaran per Kelas</h6>
-                        <a href="{{ route('admin.mapel.create') }}" class="btn btn-sm btn-primary">
-                            <i class="fas fa-plus"></i> Tambah Mata Pelajaran
-                        </a>
-                    </div>
-                </div>
-                
-                <div class="card-body px-0 pt-0 pb-2">
-                    @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show mx-3" role="alert">
-                        <strong>Sukses!</strong> {{ session('success') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                    @endif
-                    
-                    @if(session('error'))
-                    <div class="alert alert-danger alert-dismissible fade show mx-3" role="alert">
-                        <strong>Error!</strong> {{ session('error') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                    @endif
-                    
-                    @if($mapel->count() > 0)
-                    <div class="table-responsive p-0">
-                        <table class="table align-items-center mb-0">
-                            <thead>
-                                <tr>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Mata Pelajaran</th>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Kelas</th>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Ruangan</th>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Semester</th>
-                                    <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Total Jadwal</th>
-                                    <th class="text-secondary opacity-7"></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($mapel as $item)
-                                <tr>
-                                    <td>
-                                        <div class="d-flex px-2 py-1">
-                                            <div class="d-flex flex-column justify-content-center">
-                                                <h6 class="mb-0 text-sm">{{ $item->nama_mapel }}</h6>
-                                                <p class="text-xs text-secondary mb-0">
-                                                    ID: {{ $item->id }}
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-gradient-info">
-                                            {{ $item->kelas }}
-                                        </span>
-                                    </td>
-                                    <td>
-                                        <p class="text-sm font-weight-bold mb-0">{{ $item->ruangan }}</p>
-                                    </td>
-                                    <td>
-                                        @if($item->semester)
-                                        <span class="badge bg-gradient-{{ $item->semester == 'Ganjil' ? 'primary' : 'success' }}">
-                                            {{ $item->semester }}
-                                        </span>
-                                        @else
-                                        <span class="text-muted">-</span>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-gradient-{{ $item->jadwalDetails->count() > 0 ? 'success' : 'secondary' }}">
-                                            {{ $item->jadwalDetails->count() }} jadwal
-                                        </span>
-                                    </td>
-                                    <td class="align-middle">
-                                        <div class="btn-group" role="group">
-                                            <a href="{{ route('admin.jadwal.index', ['mapel_id' => $item->id]) }}" 
-                                               class="btn btn-sm btn-info"
-                                               data-bs-toggle="tooltip" title="Lihat Jadwal">
-                                                <i class="fas fa-calendar"></i>
-                                            </a>
-                                            <a href="{{ route('admin.mapel.edit', $item->id) }}" 
-                                               class="btn btn-sm btn-warning"
-                                               data-bs-toggle="tooltip" title="Edit">
-                                                <i class="fas fa-edit"></i>
-                                            </a>
-                                            <button type="button" class="btn btn-sm btn-danger" 
-                                                    data-bs-toggle="modal" 
-                                                    data-bs-target="#deleteModal{{ $item->id }}"
-                                                    data-bs-toggle="tooltip" title="Hapus">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
+<div>
+    <div class="cg-page-header">
+        <div>
+            <h1 class="cg-page-title">Kelola Mata Pelajaran</h1>
+            <p class="cg-page-subtitle">Daftar mata pelajaran beserta kelas pengampu dan jumlah jadwal aktif.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('admin.jadwal.index') }}" class="cg-btn cg-btn-secondary">Lihat Jadwal</a>
+            <a href="{{ route('admin.mapel.create') }}" class="cg-btn cg-btn-primary">Tambah Mata Pelajaran</a>
+        </div>
+    </div>
 
-                                <!-- Modal Delete -->
-                                <div class="modal fade" id="deleteModal{{ $item->id }}" tabindex="-1">
-                                    <div class="modal-dialog">
-                                        <div class="modal-content">
-                                            <div class="modal-header bg-gradient-danger text-white">
-                                                <h5 class="modal-title">Konfirmasi Hapus</h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                <p>Apakah Anda yakin ingin menghapus mata pelajaran ini?</p>
-                                                <div class="alert alert-warning">
-                                                    <strong>Data yang akan dihapus:</strong><br>
-                                                    • {{ $item->nama_mapel }}<br>
-                                                    • Kelas: {{ $item->kelas }}<br>
-                                                    • Ruangan: {{ $item->ruangan }}
-                                                </div>
-                                                @if($item->jadwalDetails->count() > 0)
-                                                <div class="alert alert-danger">
-                                                    <i class="fas fa-exclamation-triangle"></i>
-                                                    <strong>Peringatan!</strong> Mata pelajaran ini memiliki 
-                                                    {{ $item->jadwalDetails->count() }} jadwal terkait.
-                                                    Penghapusan akan gagal jika ada jadwal aktif.
-                                                </div>
-                                                @endif
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                                                <form action="{{ route('admin.mapel.destroy', $item->id) }}" method="POST">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-danger">Hapus</button>
-                                                </form>
-                                            </div>
+    <section class="cg-panel" aria-labelledby="heading-daftar-mapel">
+        <div class="cg-panel-header">
+            <h2 class="cg-panel-title" id="heading-daftar-mapel">Daftar Mata Pelajaran</h2>
+            <span style="font-size: 12px; color: var(--cg-body);">Total: {{ $mapel->total() }} mata pelajaran</span>
+        </div>
+
+        @if ($mapel->count() > 0)
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Mata Pelajaran</th>
+                            <th scope="col">Kode</th>
+                            <th scope="col">Kelas & Pengampu</th>
+                            <th scope="col">Total Jadwal</th>
+                            <th scope="col" class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($mapel as $item)
+                            <tr>
+                                <td>
+                                    <div style="font-weight: 600;">{{ $item->nama_mapel }}</div>
+                                    @if ($item->deskripsi)
+                                        <div style="font-size: 12px; color: var(--cg-body);">{{ \Illuminate\Support\Str::limit($item->deskripsi, 70) }}</div>
+                                    @endif
+                                </td>
+                                <td class="cg-mono">{{ $item->kode_mapel ?? '-' }}</td>
+                                <td>
+                                    @if ($item->mataPelajaranKelas->count() > 0)
+                                        <div class="d-flex flex-wrap gap-1">
+                                            @foreach ($item->mataPelajaranKelas as $mpk)
+                                                <span class="cg-status-badge cg-status-neutral">
+                                                    {{ $mpk->kelas->nama_kelas ?? '-' }} ({{ $mpk->guru->nama ?? '-' }})
+                                                </span>
+                                            @endforeach
                                         </div>
+                                    @else
+                                        <span style="font-size: 12px; color: var(--cg-body);">Belum ditugaskan ke kelas</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <span class="cg-status-badge {{ $item->jadwal_details_count > 0 ? 'cg-status-success' : 'cg-status-neutral' }}">
+                                        {{ $item->jadwal_details_count }} jadwal
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                        <a href="{{ route('admin.jadwal.index', ['mapel_id' => $item->id]) }}"
+                                           class="cg-btn cg-btn-secondary cg-btn-sm"
+                                           aria-label="Lihat jadwal untuk {{ $item->nama_mapel }}">
+                                            Jadwal
+                                        </a>
+                                        <a href="{{ route('admin.mapel.edit', $item->id) }}"
+                                           class="cg-btn cg-btn-secondary cg-btn-sm"
+                                           aria-label="Edit mata pelajaran {{ $item->nama_mapel }}">
+                                            Edit
+                                        </a>
+                                        <button type="button"
+                                                class="btn btn-danger btn-sm"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteMapelModal{{ $item->id }}"
+                                                aria-label="Hapus mata pelajaran {{ $item->nama_mapel }}">
+                                            Hapus
+                                        </button>
                                     </div>
-                                </div>
-                                @endforeach
-                            </tbody>
-                        </table>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+
+            @if ($mapel->hasPages())
+                <div class="cg-panel-header" style="border-top: 1px solid var(--cg-border); border-bottom: 0;">
+                    <span style="font-size: 12px; color: var(--cg-body);">
+                        Menampilkan {{ $mapel->firstItem() }} sampai {{ $mapel->lastItem() }} dari {{ $mapel->total() }} mata pelajaran
+                    </span>
+                    <div>{{ $mapel->links() }}</div>
+                </div>
+            @endif
+        @else
+            <div class="cg-empty-state">
+                <h3>Belum ada mata pelajaran</h3>
+                <p>Tambahkan mata pelajaran pertama untuk mulai menyusun jadwal mengajar.</p>
+                <a href="{{ route('admin.mapel.create') }}" class="cg-btn cg-btn-primary">Tambah Mata Pelajaran Pertama</a>
+            </div>
+        @endif
+    </section>
+
+    @foreach ($mapel as $item)
+        <div class="modal fade" id="deleteMapelModal{{ $item->id }}" tabindex="-1" aria-labelledby="deleteMapelLabel{{ $item->id }}" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title" id="deleteMapelLabel{{ $item->id }}">Konfirmasi Hapus Mata Pelajaran</h3>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup dialog"></button>
                     </div>
-                    
-                    <div class="card-footer">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <p class="mb-0 text-sm">
-                                    Total: {{ $mapel->count() }} mata pelajaran
-                                </p>
+                    <div class="modal-body">
+                        <p class="mb-2">Anda akan menghapus mata pelajaran <strong>{{ $item->nama_mapel }}</strong>{{ $item->kode_mapel ? ' (' . $item->kode_mapel . ')' : '' }}.</p>
+                        @if ($item->jadwal_details_count > 0)
+                            <div class="alert alert-danger mb-0">
+                                Mata pelajaran ini masih terhubung ke {{ $item->jadwal_details_count }} jadwal mengajar. Hapus jadwal terkait terlebih dahulu sebelum menghapus mata pelajaran ini.
                             </div>
-                            <div>
-                                <!-- Jika menggunakan pagination -->
-                                {{-- {{ $mapel->links() }} --}}
-                            </div>
-                        </div>
+                        @else
+                            <p class="mb-0" style="font-size: 12px; color: var(--cg-danger-fg);">Tindakan ini tidak dapat dibatalkan.</p>
+                        @endif
                     </div>
-                    @else
-                    <div class="text-center py-5">
-                        <i class="fas fa-book fa-4x text-muted mb-3"></i>
-                        <h4 class="text-muted">Belum Ada Mata Pelajaran</h4>
-                        <p class="text-muted mb-4">Mulai dengan menambahkan mata pelajaran untuk setiap kelas.</p>
-                        <a href="{{ route('admin.mapel.create') }}" class="btn btn-primary">
-                            <i class="fas fa-plus"></i> Tambah Mata Pelajaran Pertama
-                        </a>
+                    <div class="modal-footer">
+                        <button type="button" class="cg-btn cg-btn-secondary" data-bs-dismiss="modal">Batal</button>
+                        <form action="{{ route('admin.mapel.destroy', $item->id) }}" method="POST">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-danger" @if($item->jadwal_details_count > 0) disabled @endif>Hapus Mata Pelajaran</button>
+                        </form>
                     </div>
-                    @endif
                 </div>
             </div>
         </div>
-    </div>
+    @endforeach
 </div>
 @endsection
-
-@push('scripts')
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Inisialisasi tooltip
-        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
-        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-            return new bootstrap.Tooltip(tooltipTriggerEl)
-        });
-    });
-</script>
-@endpush

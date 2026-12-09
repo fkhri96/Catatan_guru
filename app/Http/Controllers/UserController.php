@@ -2,105 +2,100 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use App\Exports\UserExport;
-use Maatwebsite\Excel\Facades\Excel;
+use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Maatwebsite\Excel\Facades\Excel;
 
 class UserController extends Controller
 {
     public function index()
     {
-        $users = User::all();
+        $users = User::orderBy('role')->orderBy('nama')->get();
 
         return view('admin.user.index', [
             'title' => 'Data User',
-            'users' => $users
+            'menuAdminUser' => 'active',
+            'users' => $users,
         ]);
-
-    return view('admin.user.index', $data);
-}
-
-
+    }
 
     public function create()
     {
-        $data = [
-            'title'         => 'Tambah Data User',
+        return view('admin.user.create', [
+            'title' => 'Tambah Data User',
             'menuAdminUser' => 'active',
-
-        ];
-
-        return view('admin.user.create', $data);
+        ]);
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'nama'                  => 'required',
-            'email'                 => 'required|email|unique:users,email',
-            'role'                  => 'required',
-            'password'              => 'required|min:8|confirmed',
+            'nama' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'role' => 'required|in:Admin,Guru',
+            'password' => 'required|min:8|confirmed',
             'password_confirmation' => 'required',
         ], [
-            'nama.required'                  => 'Nama Tidak Boleh Kosong',
-            'email.required'                 => 'Email Tidak Boleh Kosong',
-            'email.email'                    => 'Format Email Tidak Valid',
-            'email.unique'                   => 'Email Sudah Terdaftar',
-            'role.required'                  => 'Role Harus Dipilih',
-            'password.required'              => 'Password Tidak Boleh Kosong',
-            'password.min'                   => 'Password Minimal 8 Karakter',
-            'password.confirmed'             => 'Konfirmasi Password Tidak Sesuai',
-            'password_confirmation.required' => 'Password Konfirmasi Tidak Boleh Kosong',
+            'nama.required' => 'Nama wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid, gunakan alamat email lengkap.',
+            'email.unique' => 'Email sudah terdaftar, gunakan alamat email lain.',
+            'role.required' => 'Role wajib dipilih.',
+            'role.in' => 'Role hanya boleh Admin atau Guru.',
+            'password.required' => 'Password wajib diisi.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok dengan password.',
+            'password_confirmation.required' => 'Konfirmasi password wajib diisi.',
         ]);
 
-        $user = new User();
-        $user->nama     = $request->nama;
-        $user->email    = $request->email;
-        $user->role     = $request->role;
-        $user->password = Hash::make($request->password);
-        $user->save();
+        User::create([
+            'nama' => $request->nama,
+            'email' => $request->email,
+            'role' => $request->role,
+            'password' => Hash::make($request->password),
+        ]);
 
-return redirect()->route('user.index')->with('success', 'User berhasil ditambahkan');
+        return redirect()->route('user.index')->with('success', 'User berhasil ditambahkan.');
     }
 
     public function edit($id)
     {
         $user = User::findOrFail($id);
 
-        $data = [
-            'title'         => 'Edit Data User',
+        return view('admin.user.edit', [
+            'title' => 'Edit Data User',
             'menuAdminUser' => 'active',
-            'user'          => $user,
-        ];
-
-        return view('admin.user.edit', $data);
+            'user' => $user,
+        ]);
     }
 
     public function update(Request $request, $id)
     {
         $request->validate([
-            'nama'     => 'required',
-            'email'    => 'required|email|unique:users,email,' . $id,
-            'role'     => 'required',
+            'nama' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $id,
+            'role' => 'required|in:Admin,Guru',
             'password' => 'nullable|min:8|confirmed',
         ], [
-            'nama.required'      => 'Nama Tidak Boleh Kosong',
-            'email.required'     => 'Email Tidak Boleh Kosong',
-            'email.email'        => 'Format Email Tidak Valid',
-            'email.unique'       => 'Email Sudah Terdaftar',
-            'role.required'      => 'Role Harus Dipilih',
-            'password.min'       => 'Password Minimal 8 Karakter',
-            'password.confirmed' => 'Konfirmasi Password Tidak Sesuai',
+            'nama.required' => 'Nama wajib diisi.',
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid, gunakan alamat email lengkap.',
+            'email.unique' => 'Email sudah digunakan akun lain.',
+            'role.required' => 'Role wajib dipilih.',
+            'role.in' => 'Role hanya boleh Admin atau Guru.',
+            'password.min' => 'Password baru minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
         ]);
 
         $user = User::findOrFail($id);
-        $user->nama  = $request->nama;
+        $user->nama = $request->nama;
         $user->email = $request->email;
-        $user->role  = $request->role;
+        $user->role = $request->role;
 
         if ($request->filled('password')) {
             $user->password = Hash::make($request->password);
@@ -108,21 +103,27 @@ return redirect()->route('user.index')->with('success', 'User berhasil ditambahk
 
         $user->save();
 
-       return redirect()->route('user.index')->with('success', 'User berhasil diperbarui');
+        return redirect()->route('user.index')->with('success', 'Data user berhasil diperbarui.');
     }
 
     public function destroy($id)
     {
+        if ((int) $id === (int) Auth::id()) {
+            return redirect()->route('user.index')
+                ->with('error', 'Anda tidak dapat menghapus akun yang sedang aktif digunakan.');
+        }
+
         $user = User::findOrFail($id);
+        $nama = $user->nama;
         $user->delete();
 
-     return redirect()->route('user.index')->with('success', 'User berhasil dihapus');
+        return redirect()->route('user.index')->with('success', "User {$nama} berhasil dihapus.");
     }
 
-     public function exportExcel()
+    public function exportExcel()
     {
         $filename = Carbon::now()->format('d-m-Y_H.i.s');
-        return Excel::download(new UserExport, 'DataUser_ ' . $filename . '.xlsx');
+        return Excel::download(new UserExport, 'DataUser_' . $filename . '.xlsx');
     }
 
     public function exportPdf()
@@ -137,6 +138,4 @@ return redirect()->route('user.index')->with('success', 'User berhasil ditambahk
         $pdf = Pdf::loadView('admin.user.pdf', $data);
         return $pdf->download('DataUser_' . $filename . '.pdf');
     }
-
-
 }

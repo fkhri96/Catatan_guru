@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CheckLogin;
+use App\Http\Middleware\CheckRole;
 use App\Http\Middleware\isAdmin;
 use App\Http\Middleware\isLogin;
 use Illuminate\Foundation\Application;
@@ -16,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
             'checkLogin' => CheckLogin::class,
+            'checkRole' => CheckRole::class,
             'isAdmin' => isAdmin::class,
             'isLogin' => isLogin::class,
         ]);

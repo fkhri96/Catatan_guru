@@ -2,94 +2,91 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Murid;
 use App\Models\Kelas;
+use App\Models\Murid;
 use Illuminate\Http\Request;
 
 class MuridController extends Controller
 {
-    /**
-     * Form tambah murid
-     */
     public function create($kelas_id)
     {
         $kelas = Kelas::findOrFail($kelas_id);
-        $title = 'Tambah Murid';
 
-        return view('admin.murid.create', compact('kelas', 'title'));
+        return view('admin.murid.create', [
+            'kelas' => $kelas,
+            'title' => 'Tambah Murid',
+            'menuAdminKelas' => 'active',
+        ]);
     }
 
-    /**
-     * Simpan murid
-     */
     public function store(Request $request)
     {
-        $request->validate([
-            'kelas_id'      => 'required|exists:kelas,id',
-            'nama'          => 'required',
-            'nis'           => 'required|unique:murid,nis',
-            'jenis_kelamin' => 'required|in:L,P'
+        $validated = $request->validate([
+            'kelas_id' => 'required|exists:kelas,id',
+            'nama' => 'required|string|max:255',
+            'nis' => 'required|string|max:50|unique:murid,nis',
+            'jenis_kelamin' => 'required|in:L,P',
+        ], [
+            'kelas_id.required' => 'Kelas tidak ditemukan.',
+            'kelas_id.exists' => 'Kelas yang dipilih tidak terdaftar.',
+            'nama.required' => 'Nama murid wajib diisi.',
+            'nis.required' => 'NIS wajib diisi.',
+            'nis.unique' => 'NIS sudah terdaftar pada murid lain, periksa kembali nomornya.',
+            'jenis_kelamin.required' => 'Jenis kelamin wajib dipilih.',
+            'jenis_kelamin.in' => 'Pilih jenis kelamin Laki-laki (L) atau Perempuan (P).',
         ]);
 
-        Murid::create([
-            'kelas_id'      => $request->kelas_id,
-            'nama'          => $request->nama,
-            'nis'           => $request->nis,
-            'jenis_kelamin' => $request->jenis_kelamin,
-        ]);
+        Murid::create($validated);
 
         return redirect()
-            ->route('kelas.show', $request->kelas_id)
-            ->with('success', 'Murid berhasil ditambahkan');
+            ->route('kelas.show', $validated['kelas_id'])
+            ->with('success', 'Murid berhasil ditambahkan.');
     }
 
-    /**
-     * Form edit murid
-     */
     public function edit($id)
     {
-        $murid = Murid::findOrFail($id);
-        $title = 'Edit Murid';
+        $murid = Murid::with('kelas')->findOrFail($id);
 
-        return view('admin.murid.edit', compact('murid', 'title'));
+        return view('admin.murid.edit', [
+            'murid' => $murid,
+            'title' => 'Edit Murid',
+            'menuAdminKelas' => 'active',
+        ]);
     }
 
-    /**
-     * Update murid
-     */
     public function update(Request $request, $id)
     {
         $murid = Murid::findOrFail($id);
 
-        $request->validate([
-            'nama'          => 'required',
-            'nis'           => 'required|unique:murid,nis,' . $murid->id,
-            'jenis_kelamin' => 'required|in:L,P'
+        $validated = $request->validate([
+            'nama' => 'required|string|max:255',
+            'nis' => 'required|string|max:50|unique:murid,nis,' . $murid->id,
+            'jenis_kelamin' => 'required|in:L,P',
+        ], [
+            'nama.required' => 'Nama murid wajib diisi.',
+            'nis.required' => 'NIS wajib diisi.',
+            'nis.unique' => 'NIS sudah digunakan murid lain.',
+            'jenis_kelamin.required' => 'Jenis kelamin wajib dipilih.',
+            'jenis_kelamin.in' => 'Pilih jenis kelamin Laki-laki (L) atau Perempuan (P).',
         ]);
 
-        $murid->update([
-            'nama'          => $request->nama,
-            'nis'           => $request->nis,
-            'jenis_kelamin' => $request->jenis_kelamin,
-        ]);
+        $murid->update($validated);
 
         return redirect()
             ->route('kelas.show', $murid->kelas_id)
-            ->with('success', 'Murid berhasil diperbarui');
+            ->with('success', 'Data murid berhasil diperbarui.');
     }
 
-    /**
-     * Hapus murid
-     */
     public function destroy($id)
     {
         $murid = Murid::findOrFail($id);
         $kelasId = $murid->kelas_id;
+        $nama = $murid->nama;
 
         $murid->delete();
 
         return redirect()
             ->route('kelas.show', $kelasId)
-            ->with('success', 'Murid berhasil dihapus');
+            ->with('success', "Murid {$nama} berhasil dihapus.");
     }
 }
