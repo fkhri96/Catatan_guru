@@ -179,3 +179,31 @@ Pengujian otomatis seluruh rute dilakukan melalui Laravel HTTP Kernel (`GET`) un
 3. **Konflik `DESIGN.md` vs `antislop` (R-32 & R-25):** Boleh saya tetap mempertahankan indikator `:focus-visible` (`2px solid #1F883D`, mengabaikan `outline: none` di YAML `states` `DESIGN.md`) dan membatasi `#A4AEA6` hanya di latar gelap `#191F1B` agar seluruh komponen lolos WCAG AA dan aksesibilitas keyboard?
 4. **File Sampah di Root Repo:** Apakah 16 file sampah hasil salah ketik shell di root repo (seperti `cascadeOnDelete()`, `timestamps()`, `origin)php`, dll.) boleh dihapus dalam commit pembersihan terpisah di branch `perbaikan-fitur-ui`?
 5. **Pengalihan Dashboard Guru:** Saat ini ada dua rute dashboard guru (`/dashboard` lewat `DashboardController` dan `/guru/dashboard` lewat `GuruController`) dengan logika berbeda. Apakah `/dashboard` untuk peran Guru sebaiknya langsung diarahkan ke logika yang sama dengan `/guru/dashboard` (hanya menampilkan data milik guru yang sedang login)?
+
+
+---
+
+## 10. Status Perbaikan (Fase 2 & Fase 3)
+
+Seluruh 20 masalah fungsi dari Bagian 4 sudah diperbaiki pada branch `perbaikan-fitur-ui`:
+
+- [x] **#1 Kelola Jadwal (`Collection::total`):** `JadwalController::index()` diubah memakai `paginate(15)->withQueryString()`.
+- [x] **#2 Kelola Mata Pelajaran (`Undefined variable $mapel` & form kosong):** `MapelController` diimplementasikan penuh (CRUD `MataPelajaran` + penugasan `MataPelajaranKelas`) beserta view `index`, `create`, `edit` yang sesuai skema DB.
+- [x] **#3 Jadwal Mengajar Guru (`View [guru.jadwal] not found`):** `GuruController::jadwal()` diperbaiki menjadi `view('guru.jadwal.index', ...)`.
+- [x] **#4 Detail Akun Guru (`GuruController::akun` tidak ada):** `routes/web.php` dihubungkan ke `AkunController::index` dengan `menuAktif => 'akun'`.
+- [x] **#5 Dashboard Guru (`RelationNotFoundException` & tidak terfilter guru):** `DashboardController` mendelegasikan peran Guru ke `GuruController::index()` dengan eager-loading `mataPelajaranKelas.mataPelajaran` + `mataPelajaranKelas.kelas`, filter `guru_id`, dan hari bahasa Indonesia.
+- [x] **#6 Edit Jadwal Admin gagal simpan:** `admin/jadwal/edit.blade.php` diselaraskan penuh dengan `JadwalController::edit()` & `update()`.
+- [x] **#7 Tampilan Mapel & Kelas di fitur Guru (`N/A` & JSON mentah):** Seluruh controller & view Guru diperbaiki memuat dan menampilkan `->mataPelajaran->nama_mapel` dan `->kelas->nama_kelas`.
+- [x] **#8 Migrasi duplikat `mata_pelajaran_kelas`:** `2026_02_10_023719_create_mata_pelajaran_kelas_table.php` diubah agar aman menambahkan kolom `tahun_ajaran`/`semester` hanya jika belum ada.
+- [x] **#9 Otorisasi rute Guru:** Middleware `checkRole:Guru` didaftarkan di `bootstrap/app.php` dan diterapkan pada grup `/guru/*`.
+- [x] **#10 Hapus User tanpa konfirmasi & hapus diri sendiri:** Modal konfirmasi spesifik nama user ditambahkan di `admin/user/index.blade.php` dan `UserController::destroy()` menolak penghapusan akun yang sedang login.
+- [x] **#11 Status Absensi `alpa` vs `alpha` & validasi absensi:** Badge dashboard diperbaiki ke `alpa`, validasi `AbsensiController::store()` diperketat, form memuat absensi hari ini yang sudah tersimpan, dan empty state ditambahkan di `guru/absensi/kelas.blade.php` & `form.blade.php`.
+- [x] **#12 Filter Jadwal Admin:** `JadwalController::index()` memproses filter `hari`, `guru_id`, `kelas_id`, dan `mapel_id`.
+- [x] **#13 Script `user.store` error di `/user/create`:** Diperbaiki menjadi `getElementById('userForm')`.
+- [x] **#14 Typo `@enderror>` di form jadwal:** Dihapus pada `admin/jadwal/create.blade.php` dan `edit.blade.php`.
+- [x] **#15 Validasi & pesan galat Kelas & Murid:** Ditambahkan `old()`, `@error`, ringkasan galat, dan pesan validasi bahasa Indonesia di `KelasController`, `MuridController`, serta semua view terkait.
+- [x] **#16 `User::$fillable`:** Diperbaiki dari `'name'` menjadi `'nama'`.
+- [x] **#17 Validasi tanggal & flash `warning` catatan:** Ditambahkan `before_or_equal:today` di `CatatanController::store()` dan alert `session('warning')` di `layouts/app.blade.php`.
+- [x] **#18 SweetAlert2 ganda & duplikat `data-bs-toggle`:** CDN ganda di `Auth/pengaturan.blade.php` dan atribut duplikat di `admin/mapel/index.blade.php` dihapus.
+- [x] **#19 Dead code & huruf metode `exportPdf`:** Dibersihkan di `UserController.php` dan `routes/web.php`.
+- [x] **#20 Pemisah waktu & posisi modal di catatan harian:** Diperbaiki dengan memindahkan modal keluar `<table>` dan menautkan langsung ke halaman detail `guru.catatan.show`.

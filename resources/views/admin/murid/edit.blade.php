@@ -1,55 +1,84 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <!-- Card untuk form -->
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0">
-                        <i class="fas fa-user-edit me-2"></i>
-                        Edit Murid
-                    </h4>
+<div>
+    <div class="cg-page-header">
+        <div>
+            <h1 class="cg-page-title">Edit Murid</h1>
+            <p class="cg-page-subtitle">Perbarui data murid {{ $murid->nama }}.</p>
+        </div>
+        <a href="{{ route('kelas.show', $murid->kelas_id) }}" class="cg-btn cg-btn-secondary">Kembali ke Kelas</a>
+    </div>
+
+    <div class="cg-panel">
+        <div class="cg-panel-body">
+            @if ($errors->any())
+                <div class="alert alert-danger mb-4" role="alert">
+                    <strong>Periksa kembali isian formulir:</strong>
+                    <ul class="mb-0 mt-1">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
                 </div>
-                <div class="card-body">
-                    <form action="{{ route('murid.update', $murid->id) }}" method="POST">
-                        @csrf
-                        @method('PUT')
+            @endif
 
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Nama Murid</label>
-                            <input type="text" name="nama" class="form-control form-control-lg"
-                                   value="{{ $murid->nama }}" placeholder="Masukkan nama murid" required>
-                        </div>
+            <form action="{{ route('murid.update', $murid->id) }}" method="POST" id="muridEditForm">
+                @csrf
+                @method('PUT')
 
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">NIS</label>
-                            <input type="text" name="nis" class="form-control form-control-lg"
-                                   value="{{ $murid->nis }}" placeholder="Masukkan NIS murid" required>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Jenis Kelamin</label>
-                            <select name="jenis_kelamin" class="form-select form-select-lg" required>
-                                <option value="L" {{ $murid->jenis_kelamin == 'L' ? 'selected' : '' }}>Laki-laki</option>
-                                <option value="P" {{ $murid->jenis_kelamin == 'P' ? 'selected' : '' }}>Perempuan</option>
-                            </select>
-                        </div>
-
-                        <div class="d-flex justify-content-between">
-                            <a href="{{ route('kelas.show', $murid->kelas_id) }}" class="btn btn-outline-secondary">
-                                <i class="fas fa-arrow-left me-1"></i> Kembali
-                            </a>
-                            <button type="submit" class="btn btn-success">
-                                <i class="fas fa-save me-1"></i> Update
-                            </button>
-                        </div>
-                    </form>
+                <div class="mb-3">
+                    <label for="nama" class="form-label">Nama Murid *</label>
+                    <input type="text" id="nama" name="nama"
+                           class="form-control @error('nama') is-invalid @enderror"
+                           value="{{ old('nama', $murid->nama) }}" required>
+                    @error('nama')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
-            </div>
-            <!-- Akhir card -->
+
+                <div class="mb-3">
+                    <label for="nis" class="form-label">NIS *</label>
+                    <input type="text" id="nis" name="nis"
+                           class="form-control @error('nis') is-invalid @enderror"
+                           value="{{ old('nis', $murid->nis) }}" required>
+                    @error('nis')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="mb-4">
+                    <label for="jenis_kelamin" class="form-label">Jenis Kelamin *</label>
+                    <select id="jenis_kelamin" name="jenis_kelamin"
+                            class="form-select @error('jenis_kelamin') is-invalid @enderror" required>
+                        <option value="L" {{ old('jenis_kelamin', $murid->jenis_kelamin) === 'L' ? 'selected' : '' }}>Laki-laki</option>
+                        <option value="P" {{ old('jenis_kelamin', $murid->jenis_kelamin) === 'P' ? 'selected' : '' }}>Perempuan</option>
+                    </select>
+                    @error('jenis_kelamin')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                    <a href="{{ route('kelas.show', $murid->kelas_id) }}" class="cg-btn cg-btn-secondary">Batal</a>
+                    <button type="submit" class="cg-btn cg-btn-primary" id="btn-update-murid">Simpan Perubahan</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        var form = document.getElementById('muridEditForm');
+        var btn = document.getElementById('btn-update-murid');
+        if (!form || !btn) return;
+        form.addEventListener('submit', function () {
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+        });
+    })();
+</script>
+@endpush

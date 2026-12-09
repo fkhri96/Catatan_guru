@@ -1,71 +1,88 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid py-4">
-
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h4 class="fw-bold text-dark d-flex align-items-center gap-2">
-            <i class="fas fa-school text-primary"></i>
-            Tambah Kelas
-        </h4>
-
-        <a href="{{ route('kelas.index') }}" class="btn btn-secondary px-4">
-            <i class="fas fa-arrow-left me-1"></i> Kembali
-        </a>
+<div>
+    <div class="cg-page-header">
+        <div>
+            <h1 class="cg-page-title">Tambah Kelas</h1>
+            <p class="cg-page-subtitle">Tambahkan rombongan belajar baru beserta wali kelas dan tahun ajaran.</p>
+        </div>
+        <a href="{{ route('kelas.index') }}" class="cg-btn cg-btn-secondary">Kembali ke Data Kelas</a>
     </div>
 
-    <!-- Card Form -->
-    <div class="card border-0 shadow-sm rounded-3">
-        <div class="card-body p-4">
+    <div class="cg-panel">
+        <div class="cg-panel-body">
+            @if ($errors->any())
+                <div class="alert alert-danger mb-4" role="alert">
+                    <strong>Periksa kembali isian formulir:</strong>
+                    <ul class="mb-0 mt-1">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-            <form action="{{ route('kelas.store') }}" method="POST">
+            <form action="{{ route('kelas.store') }}" method="POST" id="kelasCreateForm">
                 @csrf
 
-                <!-- Nama Kelas -->
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Nama Kelas</label>
-                    <input type="text"
-                           name="nama_kelas"
-                           class="form-control"
-                           placeholder="Contoh: X RPL 1"
-                           required>
+                    <label for="nama_kelas" class="form-label">Nama Kelas *</label>
+                    <input type="text" id="nama_kelas" name="nama_kelas"
+                           class="form-control @error('nama_kelas') is-invalid @enderror"
+                           value="{{ old('nama_kelas') }}"
+                           placeholder="Contoh: X RPL 1" required>
+                    @error('nama_kelas')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
-                <!-- Wali Kelas -->
                 <div class="mb-3">
-                    <label class="form-label fw-semibold">Wali Kelas</label>
-                    <input type="text"
-                           name="wali_kelas"
-                           class="form-control"
-                           placeholder="Nama wali kelas"
-                           required>
+                    <label for="wali_kelas" class="form-label">Wali Kelas *</label>
+                    <input type="text" id="wali_kelas" name="wali_kelas"
+                           class="form-control @error('wali_kelas') is-invalid @enderror"
+                           value="{{ old('wali_kelas') }}"
+                           placeholder="Nama lengkap wali kelas" required>
+                    @error('wali_kelas')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
-                <!-- Tahun Ajaran -->
                 <div class="mb-4">
-                    <label class="form-label fw-semibold">Tahun Ajaran</label>
-                    <select name="tahun_ajaran" class="form-control" required>
-                        <option value="">-- Pilih Tahun Ajaran --</option>
+                    <label for="tahun_ajaran" class="form-label">Tahun Ajaran *</label>
+                    <select id="tahun_ajaran" name="tahun_ajaran"
+                            class="form-select @error('tahun_ajaran') is-invalid @enderror" required>
+                        <option value="">Pilih tahun ajaran</option>
                         @for ($tahun = date('Y') - 1; $tahun <= date('Y') + 3; $tahun++)
-                            <option value="{{ $tahun }}/{{ $tahun + 1 }}">
-                                {{ $tahun }}/{{ $tahun + 1 }}
-                            </option>
+                            @php $ta = $tahun . '/' . ($tahun + 1); @endphp
+                            <option value="{{ $ta }}" {{ old('tahun_ajaran') === $ta ? 'selected' : '' }}>{{ $ta }}</option>
                         @endfor
                     </select>
+                    @error('tahun_ajaran')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
 
-                <!-- Action -->
-                <div class="d-flex gap-2">
-                    <button class="btn btn-primary px-4">
-                        <i class="fas fa-save me-1"></i> Simpan
-                    </button>
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                    <a href="{{ route('kelas.index') }}" class="cg-btn cg-btn-secondary">Batal</a>
+                    <button type="submit" class="cg-btn cg-btn-primary" id="btn-simpan-kelas">Simpan Kelas</button>
                 </div>
-
             </form>
-
         </div>
     </div>
-
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        var form = document.getElementById('kelasCreateForm');
+        var btn = document.getElementById('btn-simpan-kelas');
+        if (!form || !btn) return;
+        form.addEventListener('submit', function () {
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+        });
+    })();
+</script>
+@endpush

@@ -1,99 +1,107 @@
 @extends('layouts.app')
 
 @section('content')
-    <h1 class="h3 mb-4 text-gray-800 fw-bold">
-        <i class="fas fa-user-edit me-2"></i> {{ $title }}
-    </h1>
+<div>
+    <div class="cg-page-header">
+        <div>
+            <h1 class="cg-page-title">{{ $title }}</h1>
+            <p class="cg-page-subtitle">Perbarui informasi akun {{ $user->nama }}.</p>
+        </div>
+        <a href="{{ route('user.index') }}" class="cg-btn cg-btn-secondary">Kembali ke Data User</a>
+    </div>
 
-    <div class="card border-0 shadow-lg">
-        <div class="card-body px-4 py-5">
-            {{-- PERBAIKAN: Mengubah action ke route 'user.update' --}}
-            <form action="{{ route('user.update', $user->id) }}" method="POST">
+    <div class="cg-panel">
+        <div class="cg-panel-body">
+            @if ($errors->any())
+                <div class="alert alert-danger mb-4" role="alert">
+                    <strong>Periksa kembali isian formulir:</strong>
+                    <ul class="mb-0 mt-1">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form action="{{ route('user.update', $user->id) }}" method="POST" id="editUserForm">
                 @csrf
                 @method('PUT')
 
-                {{-- Nama Lengkap --}}
-                <div class="mb-4">
-                    <label for="nama" class="form-label">
-                        <i class="fas fa-user text-primary me-1"></i> Nama Lengkap
-                    </label>
-                    <input type="text" name="nama" id="nama"
-                        class="form-control rounded-3 @error('nama') is-invalid @enderror"
-                        placeholder="Masukkan nama lengkap"
-                        value="{{ old('nama', $user->nama) }}" required>
-                    @error('nama')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label for="nama" class="form-label">Nama Lengkap *</label>
+                        <input type="text" id="nama" name="nama"
+                               class="form-control @error('nama') is-invalid @enderror"
+                               value="{{ old('nama', $user->nama) }}" required>
+                        @error('nama')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="email" class="form-label">Email *</label>
+                        <input type="email" id="email" name="email"
+                               class="form-control @error('email') is-invalid @enderror"
+                               value="{{ old('email', $user->email) }}" required>
+                        @error('email')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
                 </div>
 
-                {{-- Email --}}
-                <div class="mb-4">
-                    <label for="email" class="form-label">
-                        <i class="fas fa-envelope text-primary me-1"></i> Email
-                    </label>
-                    <input type="email" name="email" id="email"
-                        class="form-control rounded-3 @error('email') is-invalid @enderror"
-                        placeholder="contoh@email.com"
-                        value="{{ old('email', $user->email) }}" required>
-                    @error('email')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                {{-- Role --}}
-                <div class="mb-4">
-                    <label for="role" class="form-label">
-                        <i class="fas fa-user-tag text-primary me-1"></i> Role
-                    </label>
-                    <select name="role" id="role"
-                        class="form-select rounded-3 @error('role') is-invalid @enderror" required>
-                        <option disabled {{ old('role', $user->role) ? '' : 'selected' }}>-- Pilih Role --</option>
-                        <option value="Admin" {{ old('role', $user->role) == 'Admin' ? 'selected' : '' }}>Admin</option>
-                        <option value="Guru" {{ old('role', $user->role) == 'Guru' ? 'selected' : '' }}>Guru</option>
+                <div class="mb-3">
+                    <label for="role" class="form-label">Peran *</label>
+                    <select id="role" name="role" class="form-select @error('role') is-invalid @enderror" required>
+                        <option value="Admin" {{ old('role', $user->role) === 'Admin' ? 'selected' : '' }}>Admin</option>
+                        <option value="Guru" {{ old('role', $user->role) === 'Guru' ? 'selected' : '' }}>Guru</option>
                     </select>
                     @error('role')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
 
-                {{-- Password Baru --}}
-                <div class="mb-4">
-                    <label for="password" class="form-label">
-                        <i class="fas fa-lock text-primary me-1"></i> Password Baru
-                        <small class="text-muted">(Kosongkan jika tidak ingin diubah)</small>
-                    </label>
-                    <input type="password" name="password" id="password"
-                        class="form-control rounded-3 @error('password') is-invalid @enderror"
-                        placeholder="********">
-                    @error('password')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label for="password" class="form-label">Password Baru (opsional)</label>
+                        <input type="password" id="password" name="password"
+                               class="form-control @error('password') is-invalid @enderror"
+                               placeholder="Kosongkan jika tidak diubah">
+                        @error('password')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="password_confirmation" class="form-label">Konfirmasi Password Baru</label>
+                        <input type="password" id="password_confirmation" name="password_confirmation"
+                               class="form-control @error('password_confirmation') is-invalid @enderror"
+                               placeholder="Ulangi password baru">
+                        @error('password_confirmation')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
                 </div>
 
-                {{-- Konfirmasi Password --}}
-                <div class="mb-4">
-                    <label for="password_confirmation" class="form-label">
-                        <i class="fas fa-check-circle text-primary me-1"></i> Konfirmasi Password
-                    </label>
-                    <input type="password" name="password_confirmation" id="password_confirmation"
-                        class="form-control rounded-3 @error('password_confirmation') is-invalid @enderror"
-                        placeholder="Ulangi password">
-                    @error('password_confirmation')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                {{-- Tombol --}}
-                <div class="d-flex justify-content-end gap-2">
-                    {{-- PERBAIKAN: Mengubah route 'user' ke 'user.index' --}}
-                    <a href="{{ route('user.index') }}" class="btn btn-outline-secondary">
-                        <i class="fas fa-arrow-left me-1"></i> Batal
-                    </a>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save me-1"></i> Simpan Perubahan
-                    </button>
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                    <a href="{{ route('user.index') }}" class="cg-btn cg-btn-secondary">Batal</a>
+                    <button type="submit" class="cg-btn cg-btn-primary" id="btn-update-user">Simpan Perubahan</button>
                 </div>
             </form>
         </div>
     </div>
+</div>
 @endsection
+
+@push('scripts')
+<script>
+    (function () {
+        var form = document.getElementById('editUserForm');
+        var btn = document.getElementById('btn-update-user');
+        if (!form || !btn) return;
+        form.addEventListener('submit', function () {
+            btn.disabled = true;
+            btn.textContent = 'Menyimpan...';
+        });
+    })();
+</script>
+@endpush
