@@ -5,316 +5,340 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Masuk | Catatan Guru</title>
 
+    <link href="{{ asset('enno/assets/img/favicon.png') }}" rel="icon">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-    <link href="{{ asset('sbadmin2/css/sb-admin-2.min.css') }}" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ asset('css/catatan-design.css') }}" rel="stylesheet">
+    <script src="{{ asset('js/theme-toggle.js') }}"></script>
 
     <style>
         /*
-         * Arah desain: halaman masuk untuk guru, tenang dan jelas.
+         * Design Read: halaman masuk untuk guru dan admin Catatan Guru.
+         * Mengikuti DESIGN.md (panel merek gelap #191F1B + formulir datar 0px).
          * Dial: ENERGY 1 / RHYTHM 1 / MOTION 1.
-         * Warna: satu biru merek (#2e59d9 untuk aksi, #224abe untuk panel) + netral.
-         * Nunito dipakai karena sama dengan dashboard SB Admin 2 di aplikasi ini.
          */
-        :root {
-            --brand: #2e59d9;
-            --brand-dark: #224abe;
-            --ink: #1f2433;
-            --muted: #5a5c69;
-            --border: #858796;
-            --danger: #b42318;
-            --danger-bg: #fdecea;
-            --danger-line: #f1b4b0;
-        }
-
-        *, *::before, *::after { box-sizing: border-box; }
-
-        html { color-scheme: light; }
-
-        body {
-            margin: 0;
-            font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-            font-size: 1rem;
-            line-height: 1.5;
-            color: var(--ink);
-            background: #fff;
-        }
-
-        a[href], button, label[for] { cursor: pointer; }
-        button:disabled { cursor: not-allowed; }
-
-        :focus-visible {
-            outline: 3px solid var(--brand);
-            outline-offset: 2px;
-        }
-
-        /* Mobile first: pita merek di atas, formulir di bawah */
-        .login {
+        .cg-login {
             min-height: 100vh;
             min-height: 100dvh;
             display: grid;
             grid-template-rows: auto 1fr;
+            background-color: var(--cg-canvas);
         }
 
-        .brand {
+        .cg-login-brand {
             display: flex;
             align-items: center;
-            gap: 0.875rem;
-            padding: 1rem 1.25rem;
-            color: #fff;
-            background: var(--brand-dark);
+            gap: 12px;
+            padding: 16px 20px;
+            background-color: var(--cg-header-bg);
+            color: var(--cg-header-fg);
+            border-bottom: 1px solid var(--cg-header-border);
         }
 
-        .brand-mark {
+        .cg-login-mark {
             flex: none;
+            width: 44px;
+            height: 44px;
             display: grid;
             place-items: center;
-            width: 52px;
-            height: 52px;
         }
 
-        .brand-mark img {
+        .cg-login-mark img {
             display: block;
-            max-width: 100%;
-            max-height: 100%;
-            height: auto;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
         }
 
-        .brand-name {
+        .cg-login-brand-name {
             margin: 0;
-            font-size: 1.25rem;
-            font-weight: 700;
-            line-height: 1.2;
-            overflow-wrap: anywhere;
+            font-size: 20px;
+            font-weight: 600;
+            line-height: 1.25;
+            color: var(--cg-header-fg);
         }
 
-        .panel {
+        .cg-login-brand-sub {
+            margin: 2px 0 0;
+            font-size: 12px;
+            color: var(--cg-header-muted);
+        }
+
+        .cg-login-panel {
             display: flex;
             flex-direction: column;
-            padding: 2rem 1.25rem 1.25rem;
+            padding: 20px 16px 24px;
+            background-color: var(--cg-canvas);
         }
 
-        .panel-body {
+        .cg-login-top {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 16px;
+        }
+
+        .cg-login-card {
             width: 100%;
-            max-width: 25rem;
+            max-width: 380px;
             margin: auto;
         }
 
-        .title {
-            margin: 0 0 0.25rem;
-            font-size: clamp(1.5rem, 1.2rem + 1.2vw, 1.875rem);
-            font-weight: 700;
-            line-height: 1.2;
-        }
-
-        .lead {
-            margin: 0 0 1.75rem;
-            color: var(--muted);
-        }
-
-        .alert-error {
-            margin: 0 0 1.25rem;
-            padding: 0.75rem 1rem;
-            color: #8a1c14;
-            background: var(--danger-bg);
-            border: 1px solid var(--danger-line);
-            border-radius: 8px;
+        .cg-login-title {
+            margin: 0 0 6px;
+            font-size: clamp(24px, 1.3rem + 1vw, 32px);
             font-weight: 600;
+            line-height: 1.25;
+            color: var(--cg-ink);
         }
 
-        .field { margin-bottom: 1.25rem; }
+        .cg-login-lead {
+            margin: 0 0 24px;
+            font-size: 14px;
+            color: var(--cg-body);
+        }
 
-        .label {
+        .cg-form-box {
+            padding: 20px;
+            background-color: var(--cg-surface);
+            border: 1px solid var(--cg-border);
+            border-radius: var(--cg-radius-none);
+        }
+
+        .cg-alert-error {
+            margin: 0 0 16px;
+            padding: 12px 14px;
+            background-color: var(--cg-danger-bg);
+            color: var(--cg-danger-fg);
+            border: 1px solid var(--cg-danger-border);
+            border-radius: var(--cg-radius-none);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .cg-field {
+            margin-bottom: 16px;
+        }
+
+        .cg-label {
             display: block;
-            margin-bottom: 0.375rem;
-            font-size: 0.9375rem;
-            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--cg-ink);
         }
 
-        .control { position: relative; }
+        .cg-control {
+            position: relative;
+        }
 
-        .input {
+        .cg-input {
             display: block;
             width: 100%;
-            height: 3rem;
-            padding: 0 0.875rem;
-            font: inherit;
-            color: var(--ink);
-            background: #fff;
-            border: 1px solid var(--border);
-            border-radius: 8px;
+            min-height: 44px;
+            padding: 8px 12px;
+            font-family: var(--cg-font-sans);
+            font-size: 14px;
+            line-height: 1.43;
+            color: var(--cg-ink);
+            background-color: var(--cg-canvas);
+            border: 1px solid var(--cg-border);
+            border-radius: var(--cg-radius-none);
             transition: border-color 0.15s ease;
         }
 
-        .input:hover { border-color: var(--ink); }
-        .input:focus { border-color: var(--brand); }
-        .input[aria-invalid="true"] { border-color: var(--danger); }
-        .input-password { padding-right: 7rem; }
+        .cg-input:hover {
+            border-color: var(--cg-body);
+        }
 
-        .toggle {
+        .cg-input:focus {
+            border-color: var(--cg-primary);
+            box-shadow: inset 0 0 0 1px var(--cg-primary);
+            outline: 2px solid var(--cg-focus);
+            outline-offset: 1px;
+        }
+
+        .cg-input[aria-invalid="true"] {
+            border-color: var(--cg-danger);
+        }
+
+        .cg-input-password {
+            padding-right: 108px;
+        }
+
+        .cg-toggle-pw {
             position: absolute;
             top: 0;
             right: 0;
-            height: 3rem;
-            min-width: 2.75rem;
-            padding: 0 0.875rem;
-            font: inherit;
-            font-size: 0.875rem;
+            min-height: 44px;
+            min-width: 44px;
+            padding: 0 12px;
+            font-family: var(--cg-font-sans);
+            font-size: 12px;
             font-weight: 600;
-            color: var(--brand-dark);
+            color: var(--cg-link);
             background: transparent;
             border: 0;
-            border-radius: 0 8px 8px 0;
-            transition: background-color 0.15s ease;
+            border-left: 1px solid var(--cg-border);
+            border-radius: var(--cg-radius-none);
         }
 
-        .toggle:hover { background: #eef2fd; }
-        .toggle:active { background: #dfe6fb; }
-
-        .error {
-            margin: 0.375rem 0 0;
-            font-size: 0.875rem;
-            color: var(--danger);
+        .cg-toggle-pw:hover {
+            background-color: var(--cg-surface-raised);
+            color: var(--cg-link-hover);
         }
 
-        .submit {
-            display: block;
+        .cg-field-error {
+            margin: 6px 0 0;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--cg-danger-fg);
+        }
+
+        .cg-submit {
             width: 100%;
-            height: 3rem;
-            font: inherit;
-            font-weight: 700;
-            color: #fff;
-            background: var(--brand);
-            border: 0;
-            border-radius: 8px;
-            transition: background-color 0.15s ease;
+            min-height: 44px;
+            margin-top: 4px;
         }
 
-        .submit:hover { background: var(--brand-dark); }
-        .submit:active { background: #1b3a9a; }
-        .submit:disabled { background: #6c757d; }
+        .cg-back-link {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--cg-link);
+            text-decoration: none;
+        }
 
-        .back {
-            display: inline-block;
-            margin-top: 1rem;
-            padding: 0.75rem 0;
-            font-size: 0.9375rem;
-            font-weight: 600;
-            color: var(--brand-dark);
+        .cg-back-link:hover {
+            color: var(--cg-link-hover);
             text-decoration: underline;
             text-underline-offset: 3px;
         }
 
-        .back:hover { color: var(--ink); }
-
-        .foot {
-            margin: 2rem 0 0;
-            font-size: 0.875rem;
-            color: var(--muted);
+        .cg-login-foot {
+            margin: 24px 0 0;
+            font-size: 12px;
+            color: var(--cg-body);
             text-align: center;
         }
 
-        /* Desktop: panel merek di kiri, formulir di kanan */
-        @media (min-width: 48em) {
-            .login {
+        @media (min-width: 768px) {
+            .cg-login {
                 grid-template-columns: 5fr 7fr;
                 grid-template-rows: 1fr;
             }
 
-            .brand {
+            .cg-login-brand {
                 flex-direction: column;
-                align-items: center;
                 justify-content: center;
-                gap: 1.75rem;
-                padding: 3rem;
                 text-align: center;
+                gap: 16px;
+                padding: 40px 32px;
+                border-bottom: 0;
+                border-right: 1px solid var(--cg-header-border);
             }
 
-            .brand-mark {
-                width: clamp(200px, 18vw, 320px);
-                height: clamp(200px, 18vw, 320px);
+            .cg-login-mark {
+                width: 128px;
+                height: 128px;
             }
 
-            .brand-mark img { width: 100%; }
+            .cg-login-brand-name {
+                font-size: 32px;
+            }
 
-            .brand-name { font-size: clamp(1.75rem, 3vw, 2.5rem); }
+            .cg-login-brand-sub {
+                font-size: 14px;
+            }
 
-            .panel { padding: 3rem 2rem 1.5rem; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            * { transition: none !important; }
+            .cg-login-panel {
+                padding: 24px 32px;
+            }
         }
     </style>
 </head>
 <body>
 
-<div class="login">
-    <header class="brand">
-        <div class="brand-mark">
+<div class="cg-login">
+    <header class="cg-login-brand">
+        <div class="cg-login-mark">
             <img src="{{ asset('img/download-removebg-preview.png') }}"
-                 alt="Logo Sekolah"
-                 width="120" height="120"
+                 alt="Logo SMK Muhammadiyah 4 Boyolali"
+                 width="128" height="128"
                  fetchpriority="high">
         </div>
-        <p class="brand-name">Catatan Guru</p>
+        <div>
+            <p class="cg-login-brand-name">Catatan Guru</p>
+            <p class="cg-login-brand-sub">SMK Muhammadiyah 4 Boyolali</p>
+        </div>
     </header>
 
-    <div class="panel">
-        <main class="panel-body">
-            <h1 class="title">Selamat Datang</h1>
-            <p class="lead">Masukkan email dan password untuk melanjutkan.</p>
+    <div class="cg-login-panel">
+        <div class="cg-login-top">
+            <button type="button" class="cg-btn cg-btn-secondary cg-btn-sm" data-theme-toggle aria-pressed="false" aria-label="Aktifkan tema gelap">
+                <span data-theme-label>Tema Gelap</span>
+            </button>
+        </div>
+
+        <main class="cg-login-card">
+            <h1 class="cg-login-title">Masuk</h1>
+            <p class="cg-login-lead">Masukkan email dan password akun sekolah untuk membuka Catatan Guru.</p>
 
             @if(session('error'))
-                <div class="alert-error" role="alert">{{ session('error') }}</div>
+                <div class="cg-alert-error" role="alert">{{ session('error') }}</div>
             @endif
 
-            <form id="login-form" method="POST" action="{{ route('login.post') }}">
-                @csrf
+            <div class="cg-form-box">
+                <form id="login-form" method="POST" action="{{ route('login.post') }}">
+                    @csrf
 
-                <div class="field">
-                    <label class="label" for="email">Email</label>
-                    <input type="email"
-                           id="email"
-                           name="email"
-                           class="input"
-                           value="{{ old('email') }}"
-                           autocomplete="username"
-                           @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
-                    @error('email')
-                        <p class="error" id="email-error">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div class="field">
-                    <label class="label" for="password">Password</label>
-                    <div class="control">
-                        <input type="password"
-                               id="password"
-                               name="password"
-                               class="input input-password"
-                               autocomplete="current-password"
-                               @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
-                        <button type="button"
-                                class="toggle"
-                                id="toggle-password"
-                                aria-controls="password"
-                                aria-label="Tampilkan password">Tampilkan</button>
+                    <div class="cg-field">
+                        <label class="cg-label" for="email">Email</label>
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               class="cg-input"
+                               value="{{ old('email') }}"
+                               placeholder="nama@sekolah.sch.id"
+                               autocomplete="username"
+                               @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+                        @error('email')
+                            <p class="cg-field-error" id="email-error">{{ $message }}</p>
+                        @enderror
                     </div>
-                    @error('password')
-                        <p class="error" id="password-error">{{ $message }}</p>
-                    @enderror
-                </div>
 
-                <button type="submit" class="submit" id="submit-btn">Masuk</button>
-            </form>
+                    <div class="cg-field">
+                        <label class="cg-label" for="password">Password</label>
+                        <div class="cg-control">
+                            <input type="password"
+                                   id="password"
+                                   name="password"
+                                   class="cg-input cg-input-password"
+                                   autocomplete="current-password"
+                                   @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+                            <button type="button"
+                                    class="cg-toggle-pw"
+                                    id="toggle-password"
+                                    aria-controls="password"
+                                    aria-label="Tampilkan password">Tampilkan</button>
+                        </div>
+                        @error('password')
+                            <p class="cg-field-error" id="password-error">{{ $message }}</p>
+                        @enderror
+                    </div>
 
-            <a class="back" href="{{ url('/') }}">Kembali ke beranda</a>
+                    <button type="submit" class="cg-btn cg-btn-primary cg-submit" id="submit-btn">Masuk</button>
+                </form>
+            </div>
+
+            <a class="cg-back-link" href="{{ url('/') }}">Kembali ke beranda</a>
         </main>
 
         <footer>
-            <p class="foot">&copy; {{ date('Y') }} Catatan Guru</p>
+            <p class="cg-login-foot">&copy; {{ date('Y') }} Catatan Guru, SMK Muhammadiyah 4 Boyolali.</p>
         </footer>
     </div>
 </div>
@@ -333,13 +357,11 @@
             toggle.setAttribute('aria-label', reveal ? 'Sembunyikan password' : 'Tampilkan password');
         });
 
-        // Cegah klik ganda dan beri tahu bahwa permintaan sedang diproses
         form.addEventListener('submit', function () {
             submit.disabled = true;
             submit.textContent = 'Memproses...';
         });
 
-        // Tombol Back di browser memulihkan halaman dari cache dengan tombol masih nonaktif
         window.addEventListener('pageshow', function (event) {
             if (event.persisted) {
                 submit.disabled = false;
@@ -356,7 +378,7 @@
             title: 'Sukses',
             text: @json(session('success')),
             icon: 'success',
-            confirmButtonColor: '#2e59d9'
+            confirmButtonColor: '#1F883D'
         });
     </script>
 @endif

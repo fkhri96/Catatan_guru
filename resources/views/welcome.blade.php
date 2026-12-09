@@ -1,420 +1,702 @@
+@php
+    $findSchoolAsset = function (string $baseName): ?string {
+        foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+            $rel = "img/sekolah/{$baseName}.{$ext}";
+            if (file_exists(public_path($rel))) {
+                return asset($rel);
+            }
+        }
+        return null;
+    };
+
+    $heroPhoto = $findSchoolAsset('hero-sekolah');
+    $aboutPhoto = $findSchoolAsset('tentang-sekolah') ?? asset('enno/assets/img/apaaja.png');
+    $schoolLogo = $findSchoolAsset('logo-sekolah') ?? asset('img/download-removebg-preview.png');
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script>document.documentElement.classList.add('js');</script>
-    <title>Beranda | Catatan Guru</title>
-    <meta name="description" content="Catatan Guru, buku catatan pribadi untuk guru SMK Muhammadiyah 4 Boyolali.">
+    <title>Beranda | Catatan Guru SMK Muhammadiyah 4 Boyolali</title>
+    <meta name="description" content="Catatan Guru, aplikasi pencatatan mengajar, jadwal kelas, dan absensi siswa untuk guru SMK Muhammadiyah 4 Boyolali.">
 
     <link href="{{ asset('enno/assets/img/favicon.png') }}" rel="icon">
     <link href="{{ asset('enno/assets/img/apple-touch-icon.png') }}" rel="apple-touch-icon">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ asset('sbadmin2/vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet">
+    <link href="{{ asset('css/catatan-design.css') }}" rel="stylesheet">
+    <script src="{{ asset('js/theme-toggle.js') }}"></script>
 
     <style>
         /*
-         * Arah desain: beranda publik untuk guru, satu halaman, tenang.
-         * Dial: ENERGY 2 / RHYTHM 2 / MOTION 2.
-         * Palet dan font sama dengan halaman masuk supaya terasa satu aplikasi.
+         * Reading this as: halaman beranda sekolah untuk guru dan staf SMK Muhammadiyah 4 Boyolali,
+         * gaya datar geometris terinspirasi GitHub dari DESIGN.md dengan komposisi banner sekolah,
+         * dial ENERGY 1 / RHYTHM 2 / MOTION 1.
          */
-        :root {
-            --brand: #2e59d9;
-            --brand-dark: #224abe;
-            --tint: #eef2fd;
-            --ink: #1f2433;
-            --muted: #5a5c69;
-            --line: #d5dbee;
-        }
-
-        *, *::before, *::after { box-sizing: border-box; }
-
         html {
-            color-scheme: light;
-            scroll-behavior: smooth;
-            scroll-padding-top: 7rem;
+            scroll-padding-top: 84px;
         }
 
-        body {
-            margin: 0;
-            font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-            font-size: 1rem;
-            line-height: 1.6;
-            color: var(--ink);
-            background: #fff;
-        }
-
-        a[href], button { cursor: pointer; }
-
-        :focus-visible {
-            outline: 3px solid var(--brand);
-            outline-offset: 2px;
-        }
-
-        .wrap {
+        .cg-wrap {
             width: 100%;
-            max-width: 72rem;
+            max-width: var(--cg-container-max);
             margin: 0 auto;
-            padding: 0 1.25rem;
+            padding: 0 16px;
         }
 
-        /* Header */
-        .site-header {
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            background: #fff;
-            border-bottom: 1px solid var(--line);
+        /* Pita info sekolah paling atas (#191F1B) */
+        .cg-util-bar {
+            background-color: var(--cg-header-bg);
+            color: var(--cg-header-muted);
+            border-bottom: 1px solid var(--cg-header-border);
+            font-size: 12px;
         }
 
-        .site-header .wrap {
+        .cg-util-bar .cg-wrap {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 0 1rem;
-            padding-top: 0.5rem;
-            padding-bottom: 0.25rem;
+            gap: 8px 16px;
+            padding-top: 6px;
+            padding-bottom: 6px;
         }
 
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 0.625rem;
-            margin-right: auto;
-            color: var(--ink);
-            font-weight: 700;
-            font-size: 1.125rem;
-            text-decoration: none;
-        }
-
-        .brand img {
-            display: block;
-            width: 40px;
-            height: auto;
-        }
-
-        .nav {
-            order: 3;
-            width: 100%;
-        }
-
-        .nav ul {
-            display: flex;
-            gap: 1.25rem;
-            margin: 0;
-            padding: 0;
-            list-style: none;
-        }
-
-        .nav a {
-            display: inline-block;
-            padding: 0.625rem 0;
-            color: var(--muted);
-            font-weight: 600;
-            text-decoration: none;
-        }
-
-        .nav a:hover { color: var(--brand-dark); text-decoration: underline; text-underline-offset: 4px; }
-
-        /* Tombol */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            min-height: 2.75rem;
-            padding: 0 1.25rem;
-            color: #fff;
-            background: var(--brand);
-            border-radius: 8px;
-            font-weight: 700;
-            text-decoration: none;
-            transition: background-color 0.15s ease;
-        }
-
-        .btn:hover { background: var(--brand-dark); }
-        .btn:active { background: #1b3a9a; }
-        .btn-lg { min-height: 3rem; padding: 0 1.5rem; }
-
-        .link {
-            display: inline-block;
-            padding: 0.75rem 0;
-            color: var(--brand-dark);
-            font-weight: 600;
-            text-decoration: underline;
-            text-underline-offset: 3px;
-        }
-
-        .link:hover { color: var(--ink); }
-
-        /* Hero */
-        .hero { padding: 2.5rem 0 3.5rem; }
-
-        .hero .wrap {
-            display: grid;
-            gap: 2rem;
-        }
-
-        .hero h1 {
-            margin: 0 0 1rem;
-            font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
-            font-weight: 700;
-            line-height: 1.1;
-        }
-
-        .hero-lead {
-            max-width: 30rem;
-            margin: 0 0 1.75rem;
-            font-size: 1.125rem;
-            color: var(--muted);
-        }
-
-        .hero-actions {
+        .cg-util-items {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 0.5rem 1.5rem;
+            gap: 6px 16px;
         }
 
-        .hero-art {
-            display: grid;
-            place-items: center;
-            padding: 1.5rem;
-            background: var(--tint);
-            border-radius: 16px;
+        .cg-util-items a {
+            color: var(--cg-header-fg);
+            text-decoration: none;
         }
 
-        .hero-art img {
+        .cg-util-items a:hover {
+            text-decoration: underline;
+        }
+
+        /* Navbar utama terang di bawah utility bar */
+        .cg-site-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: var(--cg-canvas);
+            border-bottom: 1px solid var(--cg-border);
+            box-shadow: var(--cg-shadow-nav);
+        }
+
+        .cg-site-header .cg-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 16px;
+            min-height: 64px;
+            padding-top: 8px;
+            padding-bottom: 8px;
+        }
+
+        .cg-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--cg-ink);
+            min-height: 44px;
+        }
+
+        .cg-brand:hover {
+            color: var(--cg-ink);
+            text-decoration: none;
+        }
+
+        .cg-brand img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
             display: block;
-            max-width: 100%;
-            height: auto;
+            flex: none;
         }
 
-        /* Tentang */
-        .about {
-            padding: 3.5rem 0;
-            background: var(--tint);
-        }
-
-        .about .wrap {
-            display: grid;
-            gap: 1rem 3rem;
-        }
-
-        .about h2 {
-            margin: 0;
-            font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
-            line-height: 1.2;
-        }
-
-        .about p { margin: 0 0 0.5rem; max-width: 34rem; }
-
-        /* Kontak */
-        .contact { padding: 3.5rem 0; }
-
-        .contact .wrap {
-            display: grid;
-            gap: 2rem 3rem;
-        }
-
-        .contact h2 {
-            margin: 0 0 1.5rem;
-            font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
-            line-height: 1.2;
-        }
-
-        .contact dt {
-            font-size: 0.9375rem;
-            font-weight: 700;
-            color: var(--muted);
-        }
-
-        .contact dd { margin: 0 0 1.25rem; }
-
-        .contact dd a {
-            color: var(--brand-dark);
+        .cg-brand-title {
+            display: block;
+            font-size: 16px;
             font-weight: 600;
-            text-underline-offset: 3px;
+            line-height: 1.2;
+            color: var(--cg-ink);
         }
 
-        .contact dd a:hover { color: var(--ink); }
+        .cg-brand-sub {
+            display: block;
+            font-size: 12px;
+            color: var(--cg-body);
+            line-height: 1.2;
+        }
 
-        .map {
+        .cg-nav {
+            order: 3;
+            width: 100%;
+            border-top: 1px solid var(--cg-border-subtle);
+            padding-top: 4px;
+        }
+
+        .cg-nav ul {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 12px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .cg-nav a {
+            display: inline-flex;
+            align-items: center;
+            min-height: 44px;
+            padding: 6px 8px;
+            color: var(--cg-ink);
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            border-radius: var(--cg-radius-xs);
+        }
+
+        .cg-nav a:hover {
+            background-color: var(--cg-surface);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+        }
+
+        /* Hero Banner Sekolah dengan foto penuh + scrim gelap untuk kontras AA */
+        .cg-school-hero {
+            position: relative;
+            background-color: var(--cg-header-bg);
+            color: #FFFFFF;
+            overflow: hidden;
+            border-bottom: 1px solid var(--cg-header-border);
+        }
+
+        .cg-hero-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .cg-hero-scrim {
+            position: absolute;
+            inset: 0;
+            background: rgba(25, 31, 27, 0.76);
+        }
+
+        .cg-hero-inner {
+            position: relative;
+            z-index: 1;
+            padding: 56px 0 80px;
+        }
+
+        .cg-hero-content {
+            max-width: 640px;
+        }
+
+        .cg-hero-kicker {
+            margin: 0 0 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #A4AEA6;
+        }
+
+        .cg-hero-content h1 {
+            margin: 0 0 12px;
+            font-size: clamp(28px, 1.5rem + 1.5vw, 36px);
+            font-weight: 600;
+            line-height: 1.25;
+            color: #FFFFFF;
+        }
+
+        .cg-hero-content p.cg-hero-lead {
+            margin: 0 0 24px;
+            font-size: 16px;
+            line-height: 1.5;
+            color: #F6FAF7;
+        }
+
+        .cg-hero-cta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .cg-hero-cta .cg-btn-primary {
+            background-color: #1F883D;
+            color: #FFFFFF;
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .cg-hero-cta .cg-btn-primary:hover {
+            background-color: #196C2E;
+            color: #FFFFFF;
+        }
+
+        .cg-hero-cta .cg-btn-outline-hero {
+            background-color: rgba(25, 31, 27, 0.55);
+            color: #FFFFFF;
+            border: 1px solid #A4AEA6;
+        }
+
+        .cg-hero-cta .cg-btn-outline-hero:hover {
+            background-color: #232A25;
+            color: #FFFFFF;
+            border-color: #FFFFFF;
+            text-decoration: none;
+        }
+
+        /* Pita fitur nyata di bawah hero (mengikuti referensi sekolah, sudut tajam 0px) */
+        .cg-feature-band {
+            position: relative;
+            z-index: 2;
+            margin-top: -32px;
+            margin-bottom: 48px;
+        }
+
+        .cg-feature-strip {
+            display: grid;
+            grid-template-columns: 1fr;
+            background-color: var(--cg-border);
+            gap: 1px;
+            border: 1px solid var(--cg-border);
+            box-shadow: var(--cg-shadow-md);
+        }
+
+        .cg-feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 20px;
+            background-color: var(--cg-canvas);
+        }
+
+        .cg-feature-icon {
+            width: 32px;
+            height: 32px;
+            flex: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--cg-surface);
+            border: 1px solid var(--cg-border);
+            color: var(--cg-ink);
+            font-size: 14px;
+        }
+
+        .cg-feature-item h2 {
+            margin: 0 0 4px;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--cg-ink);
+        }
+
+        .cg-feature-item p {
+            margin: 0;
+            font-size: 14px;
+            color: var(--cg-body);
+        }
+
+        /* Seksi Tentang (foto sekolah kiri, teks kanan) */
+        .cg-about {
+            padding: 16px 0 56px;
+            background-color: var(--cg-canvas);
+        }
+
+        .cg-about-grid {
+            display: grid;
+            gap: 24px 36px;
+            align-items: center;
+        }
+
+        .cg-photo-frame {
+            border: 1px solid var(--cg-border);
+            background-color: var(--cg-surface);
+            padding: 8px;
+        }
+
+        .cg-photo-frame img {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 3 / 2;
+            object-fit: cover;
+        }
+
+        .cg-section-kicker {
+            margin: 0 0 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--cg-primary);
+        }
+
+        .cg-section-title {
+            margin: 0 0 12px;
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 1.25;
+            color: var(--cg-ink);
+        }
+
+        .cg-about-copy p {
+            margin: 0 0 16px;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--cg-body);
+        }
+
+        /* Seksi Kontak & Peta */
+        .cg-contact {
+            padding: 48px 0;
+            background-color: var(--cg-surface);
+            border-top: 1px solid var(--cg-border);
+            border-bottom: 1px solid var(--cg-border);
+        }
+
+        .cg-contact-grid {
+            display: grid;
+            gap: 24px 36px;
+            align-items: start;
+        }
+
+        .cg-contact-list {
+            margin: 16px 0 0;
+        }
+
+        .cg-contact-list dt {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--cg-body);
+            margin-bottom: 4px;
+        }
+
+        .cg-contact-list dd {
+            margin: 0 0 16px;
+            font-size: 14px;
+            color: var(--cg-ink);
+        }
+
+        .cg-contact-list dd a {
+            color: var(--cg-link);
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .cg-contact-list dd a:hover {
+            color: var(--cg-link-hover);
+            text-decoration: underline;
+        }
+
+        .cg-map {
             display: block;
             width: 100%;
             height: 320px;
-            border: 0;
-            border-radius: 12px;
+            border: 1px solid var(--cg-border);
+            background-color: var(--cg-canvas);
         }
 
-        /* Footer */
-        .site-footer {
-            padding: 1.5rem 0;
-            color: #e3e9fb;
-            background: var(--brand-dark);
-            text-align: center;
-            font-size: 0.9375rem;
+        /* Footer gelap #191F1B dengan tautan nyata saja */
+        .cg-site-footer {
+            background-color: var(--cg-header-bg);
+            color: var(--cg-header-muted);
+            padding: 40px 0 28px;
+            font-size: 13px;
         }
 
-        .site-footer p { margin: 0; }
-
-        @media (min-width: 48em) {
-            .site-header .wrap { flex-wrap: nowrap; padding-top: 0.625rem; padding-bottom: 0.625rem; }
-            .nav { order: 0; width: auto; }
-            .brand { margin-right: 2rem; }
-            .site-header .nav { margin-right: auto; }
-            .hero { padding: 4.5rem 0 5rem; }
-            .hero .wrap { grid-template-columns: 6fr 5fr; align-items: center; gap: 3rem; }
-            .about { padding: 4.5rem 0; }
-            .about .wrap { grid-template-columns: 4fr 7fr; align-items: start; }
-            .contact { padding: 4.5rem 0; }
-            .contact .wrap { grid-template-columns: 5fr 7fr; align-items: start; }
-            .map { height: 360px; }
+        .cg-footer-grid {
+            display: grid;
+            gap: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--cg-header-border);
         }
 
-        /*
-         * Animasi masuk: bagian naik pelan saat pertama terlihat, sekali saja.
-         * Tujuannya mengarahkan mata ke hero lalu ke bagian berikutnya.
-         * Tanpa JavaScript, kelas .js tidak ada sehingga semua konten langsung tampil.
-         */
-        .js .reveal {
-            opacity: 0;
-            transform: translateY(24px);
-            transition: opacity 0.7s ease, transform 0.7s ease;
-            transition-delay: var(--d, 0ms);
+        .cg-footer-heading {
+            margin: 0 0 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #FFFFFF;
         }
 
-        .js .reveal-zoom { transform: scale(1.08); }
-
-        .js .reveal.in {
-            opacity: 1;
-            transform: none;
+        .cg-footer-links {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
-        @media (prefers-reduced-motion: reduce) {
-            html { scroll-behavior: auto; }
-            * { transition: none !important; }
-            .js .reveal { opacity: 1; transform: none; }
+        .cg-footer-links a {
+            color: #A4AEA6;
+            text-decoration: none;
+            display: inline-block;
+            padding: 2px 0;
+        }
+
+        .cg-footer-links a:hover {
+            color: #FFFFFF;
+            text-decoration: underline;
+        }
+
+        .cg-footer-bottom {
+            padding-top: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 12px;
+        }
+
+        .cg-footer-bottom p {
+            margin: 0;
+        }
+
+        @media (min-width: 768px) {
+            .cg-wrap {
+                padding: 0 24px;
+            }
+
+            .cg-site-header .cg-wrap {
+                flex-wrap: nowrap;
+            }
+
+            .cg-nav {
+                order: 0;
+                width: auto;
+                border-top: 0;
+                padding-top: 0;
+                margin-left: auto;
+                margin-right: 12px;
+            }
+
+            .cg-hero-inner {
+                padding: 80px 0 104px;
+            }
+
+            .cg-feature-strip {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .cg-about-grid {
+                grid-template-columns: 6fr 6fr;
+            }
+
+            .cg-contact-grid {
+                grid-template-columns: 5fr 7fr;
+            }
+
+            .cg-map {
+                height: 360px;
+            }
+
+            .cg-footer-grid {
+                grid-template-columns: 5fr 3fr 4fr;
+            }
         }
     </style>
 </head>
 <body>
 
-<header class="site-header">
-    <div class="wrap">
-        <a class="brand" href="{{ url('/') }}">
-            <img src="{{ asset('img/download-removebg-preview.png') }}" alt="Logo Sekolah" width="40" height="40">
-            <span>Catatan Guru</span>
+<a class="cg-skip-link" href="#konten-utama">Lewati ke konten utama</a>
+
+<div class="cg-util-bar">
+    <div class="cg-wrap">
+        <div class="cg-util-items">
+            <span><i class="fas fa-phone me-1" aria-hidden="true"></i> <a href="tel:0276324016">0276-324016</a></span>
+            <span><i class="fas fa-map-marker-alt me-1" aria-hidden="true"></i> Jl. Lembayung No.4, Boyolali</span>
+        </div>
+        <div>
+            <button type="button" class="cg-btn cg-btn-outline-dark cg-btn-sm" data-theme-toggle aria-pressed="false" aria-label="Aktifkan tema gelap">
+                <span data-theme-label>Tema Gelap</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<header class="cg-site-header">
+    <div class="cg-wrap">
+        <a class="cg-brand" href="{{ url('/') }}">
+            <img src="{{ $schoolLogo }}" alt="Logo SMK Muhammadiyah 4 Boyolali" width="40" height="40">
+            <span>
+                <span class="cg-brand-title">Catatan Guru</span>
+                <span class="cg-brand-sub">SMK Muhammadiyah 4 Boyolali</span>
+            </span>
         </a>
 
-        <nav class="nav" aria-label="Navigasi utama">
+        <nav class="cg-nav" aria-label="Navigasi utama">
             <ul>
+                <li><a href="#beranda">Beranda</a></li>
                 <li><a href="#tentang">Tentang</a></li>
                 <li><a href="#kontak">Kontak</a></li>
             </ul>
         </nav>
 
         @auth
-            <a class="btn" href="{{ route('dashboard') }}">Dashboard</a>
+            <a class="cg-btn cg-btn-primary" href="{{ route('dashboard') }}">Buka Dashboard</a>
         @else
-            <a class="btn" href="{{ route('login') }}">Masuk</a>
+            <a class="cg-btn cg-btn-primary" href="{{ route('login') }}">Masuk</a>
         @endauth
     </div>
 </header>
 
-<main>
-    <section class="hero" id="beranda">
-        <div class="wrap">
-            <div class="reveal">
-                <h1>Catatan Guru</h1>
-                <p class="hero-lead">Buku catatan pribadi untuk guru SMK Muhammadiyah 4 Boyolali. Masuk dengan akun Anda untuk membukanya.</p>
-                <div class="hero-actions">
+<main id="konten-utama">
+    <section class="cg-school-hero" id="beranda">
+        @if ($heroPhoto)
+            <img src="{{ $heroPhoto }}"
+                 alt="Foto gedung SMK Muhammadiyah 4 Boyolali"
+                 class="cg-hero-bg"
+                 width="1440" height="720"
+                 fetchpriority="high">
+            <div class="cg-hero-scrim" aria-hidden="true"></div>
+        @endif
+
+        <div class="cg-wrap cg-hero-inner">
+            <div class="cg-hero-content">
+                <p class="cg-hero-kicker">SMK Muhammadiyah 4 Boyolali</p>
+                <h1>Portal Catatan Mengajar dan Absensi Guru</h1>
+                <p class="cg-hero-lead">Catat materi pertemuan harian, pantau jadwal mengajar mingguan, dan rekam kehadiran siswa per kelas dalam satu aplikasi internal sekolah.</p>
+                <div class="cg-hero-cta">
                     @auth
-                        <a class="btn btn-lg" href="{{ route('dashboard') }}">Buka Dashboard</a>
+                        <a class="cg-btn cg-btn-primary cg-btn-lg" href="{{ route('dashboard') }}">Buka Dashboard</a>
                     @else
-                        <a class="btn btn-lg" href="{{ route('login') }}">Masuk ke akun Anda</a>
+                        <a class="cg-btn cg-btn-primary cg-btn-lg" href="{{ route('login') }}">Masuk ke Akun Anda</a>
                     @endauth
-                    <a class="link" href="#kontak">Kontak sekolah</a>
+                    <a class="cg-btn cg-btn-outline-hero cg-btn-lg" href="#kontak">Lihat Kontak Sekolah</a>
                 </div>
             </div>
-            <div class="hero-art reveal reveal-zoom" style="--d: 150ms">
-                <img src="{{ asset('enno/assets/img/apaaja.png') }}"
-                     alt="Gambar utama Catatan Guru"
-                     width="600" height="500"
-                     fetchpriority="high">
+        </div>
+    </section>
+
+    <section class="cg-feature-band" aria-label="Fitur utama aplikasi">
+        <div class="cg-wrap">
+            <div class="cg-feature-strip">
+                <div class="cg-feature-item">
+                    <span class="cg-feature-icon" aria-hidden="true"><i class="fas fa-book"></i></span>
+                    <div>
+                        <h2>Catatan Harian Mengajar</h2>
+                        <p>Simpan materi pokok, jumlah siswa hadir, keterangan pembelajaran, dan tugas per sesi jadwal.</p>
+                    </div>
+                </div>
+                <div class="cg-feature-item">
+                    <span class="cg-feature-icon" aria-hidden="true"><i class="fas fa-clipboard-check"></i></span>
+                    <div>
+                        <h2>Absensi Per Kelas</h2>
+                        <p>Rekam status hadir, izin, sakit, dan alpa siswa langsung dari daftar murid kelas yang diampu.</p>
+                    </div>
+                </div>
+                <div class="cg-feature-item">
+                    <span class="cg-feature-icon" aria-hidden="true"><i class="fas fa-calendar-alt"></i></span>
+                    <div>
+                        <h2>Jadwal Terstruktur</h2>
+                        <p>Lihat jadwal mengajar harian dan mingguan yang dikelola langsung oleh admin sekolah.</p>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    <section class="about" id="tentang">
-        <div class="wrap">
-            <h2 class="reveal">Catatan yang tetap pribadi</h2>
-            <div class="reveal" style="--d: 120ms">
-                <p>Catatan Guru adalah buku catatan digital untuk guru. Isinya bersifat pribadi dan hanya bisa dibuka setelah masuk dengan email dan password.</p>
-                @auth
-                    <a class="link" href="{{ route('dashboard') }}">Buka Dashboard</a>
-                @else
-                    <a class="link" href="{{ route('login') }}">Masuk ke akun Anda</a>
-                @endauth
+    <section class="cg-about" id="tentang">
+        <div class="cg-wrap">
+            <div class="cg-about-grid">
+                <div class="cg-photo-frame">
+                    <img src="{{ $aboutPhoto }}"
+                         alt="Suasana kegiatan SMK Muhammadiyah 4 Boyolali"
+                         width="600" height="400"
+                         @if(!$heroPhoto) fetchpriority="high" @endif>
+                </div>
+                <div class="cg-about-copy">
+                    <p class="cg-section-kicker">Tentang Aplikasi</p>
+                    <h2 class="cg-section-title">Catatan mengajar yang tersimpan rapi dan pribadi</h2>
+                    <p>Catatan Guru digunakan secara internal oleh guru dan administrator SMK Muhammadiyah 4 Boyolali untuk mendokumentasikan kegiatan belajar mengajar harian.</p>
+                    <p>Setiap guru hanya mengakses jadwal, catatan harian, dan absensi sesuai akunnya setelah masuk menggunakan email dan password sekolah.</p>
+                    @auth
+                        <a class="cg-btn cg-btn-primary" href="{{ route('dashboard') }}">Buka Dashboard Anda</a>
+                    @else
+                        <a class="cg-btn cg-btn-primary" href="{{ route('login') }}">Masuk Sekarang</a>
+                    @endauth
+                </div>
             </div>
         </div>
     </section>
 
-    <section class="contact" id="kontak">
-        <div class="wrap">
-            <div class="reveal">
-                <h2>Kontak sekolah</h2>
-                <dl>
-                    <dt>Alamat</dt>
-                    <dd>Jl. Lembayung No.4, Sidoharjo, Pulisen, Boyolali, Jawa Tengah 57316</dd>
+    <section class="cg-contact" id="kontak">
+        <div class="cg-wrap">
+            <div class="cg-contact-grid">
+                <div>
+                    <p class="cg-section-kicker">Informasi Sekolah</p>
+                    <h2 class="cg-section-title">Kontak SMK Muhammadiyah 4 Boyolali</h2>
+                    <dl class="cg-contact-list">
+                        <dt>Alamat</dt>
+                        <dd>Jl. Lembayung No.4, Sidoharjo, Pulisen, Boyolali, Jawa Tengah 57316</dd>
 
-                    <dt>Telepon</dt>
-                    <dd><a href="tel:0276324016">0276-324016</a></dd>
+                        <dt>Telepon</dt>
+                        <dd><a href="tel:0276324016">0276-324016</a></dd>
 
-                    <dt>Instagram</dt>
-                    <dd><a href="https://www.instagram.com/smkmuhammadiyah04boyolali/" target="_blank" rel="noopener">@smkmuhammadiyah04boyolali</a></dd>
-                </dl>
+                        <dt>Instagram</dt>
+                        <dd><a href="https://www.instagram.com/smkmuhammadiyah04boyolali/" target="_blank" rel="noopener noreferrer">@smkmuhammadiyah04boyolali</a></dd>
+                    </dl>
+                </div>
+                <iframe class="cg-map"
+                        title="Peta lokasi SMK Muhammadiyah 4 Boyolali"
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3955.4066154699835!2d110.5938850740453!3d-7.530551874321053!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7a6eb6fddaa7bb%3A0x94f51cc0049817d8!2sSMK%20Muhammadiyah%204%20Boyolali!5e0!3m2!1sid!2sid!4v1751937356294!5m2!1sid!2sid"
+                        width="600" height="360"
+                        loading="lazy"
+                        allowfullscreen
+                        referrerpolicy="no-referrer-when-downgrade"></iframe>
             </div>
-            <iframe class="map reveal" style="--d: 120ms"
-                    title="Peta lokasi SMK Muhammadiyah 4 Boyolali"
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3955.4066154699835!2d110.5938850740453!3d-7.530551874321053!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2e7a6eb6fddaa7bb%3A0x94f51cc0049817d8!2sSMK%20Muhammadiyah%204%20Boyolali!5e0!3m2!1sid!2sid!4v1751937356294!5m2!1sid!2sid"
-                    width="600" height="320"
-                    loading="lazy"
-                    allowfullscreen
-                    referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
     </section>
 </main>
 
-<footer class="site-footer">
-    <div class="wrap">
-        <p>&copy; {{ date('Y') }} Catatan Guru. Semua hak dilindungi.</p>
+<footer class="cg-site-footer">
+    <div class="cg-wrap">
+        <div class="cg-footer-grid">
+            <div>
+                <h2 class="cg-footer-heading">Catatan Guru</h2>
+                <p class="mb-0">Portal internal pencatatan harian mengajar dan absensi siswa SMK Muhammadiyah 4 Boyolali.</p>
+            </div>
+            <div>
+                <h2 class="cg-footer-heading">Navigasi</h2>
+                <ul class="cg-footer-links">
+                    <li><a href="#beranda">Beranda</a></li>
+                    <li><a href="#tentang">Tentang</a></li>
+                    <li><a href="#kontak">Kontak Sekolah</a></li>
+                    @auth
+                        <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
+                    @else
+                        <li><a href="{{ route('login') }}">Masuk Akun</a></li>
+                    @endauth
+                </ul>
+            </div>
+            <div>
+                <h2 class="cg-footer-heading">Kontak</h2>
+                <ul class="cg-footer-links">
+                    <li>Jl. Lembayung No.4, Pulisen, Boyolali</li>
+                    <li><a href="tel:0276324016">Telepon: 0276-324016</a></li>
+                    <li><a href="https://www.instagram.com/smkmuhammadiyah04boyolali/" target="_blank" rel="noopener noreferrer">Instagram: @smkmuhammadiyah04boyolali</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="cg-footer-bottom">
+            <p>&copy; {{ date('Y') }} Catatan Guru, SMK Muhammadiyah 4 Boyolali.</p>
+            <p>Semua hak dilindungi.</p>
+        </div>
     </div>
 </footer>
-
-<script>
-    (function () {
-        var items = document.querySelectorAll('.reveal');
-
-        if (!('IntersectionObserver' in window)) {
-            items.forEach(function (el) { el.classList.add('in'); });
-            return;
-        }
-
-        var observer = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('in');
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.15 });
-
-        items.forEach(function (el) { observer.observe(el); });
-    })();
-</script>
 
 </body>
 </html>

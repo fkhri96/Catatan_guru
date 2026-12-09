@@ -1,126 +1,133 @@
-@include('layouts/header')
+@include('layouts.header')
+@php
+    $currentUser = auth()->user();
+    $displayName = $currentUser->nama ?? $currentUser->name ?? 'Pengguna';
+    $initials = collect(explode(' ', trim($displayName)))
+        ->filter()
+        ->take(2)
+        ->map(fn ($part) => strtoupper(substr($part, 0, 1)))
+        ->implode('') ?: 'CG';
+@endphp
 <body id="page-top">
+    <a class="cg-skip-link" href="#konten-utama">Lewati ke konten utama</a>
 
-    <!-- Page Wrapper -->
-    <div id="wrapper">
+    <div class="cg-app" id="cg-app">
+        @include('layouts.sidebar')
 
-        <!-- Sidebar -->
-        <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
-@include('layouts/sidebar')
-        <!-- Content Wrapper -->
-        <div id="content-wrapper" class="d-flex flex-column">
+        <div class="cg-sidebar-backdrop" id="cg-sidebar-backdrop" aria-hidden="true"></div>
 
-            <!-- Main Content -->
-            <div id="content">
+        <div class="cg-main-wrap">
+            <header class="cg-topbar">
+                <div class="cg-topbar-left">
+                    <button type="button"
+                            id="cg-mobile-menu-trigger"
+                            class="cg-mobile-menu-btn"
+                            aria-expanded="false"
+                            aria-controls="cg-sidebar"
+                            aria-label="Buka menu navigasi">
+                        <i class="fas fa-bars" aria-hidden="true"></i>
+                        <span>Menu</span>
+                    </button>
+                    <span class="cg-topbar-title">{{ $title ?? 'Catatan Guru' }}</span>
+                </div>
 
-                <!-- Topbar -->
-                <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
-
-                    <!-- Sidebar Toggle (Topbar) -->
-                    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
-                        <i class="fa fa-bars"></i>
+                <div class="cg-topbar-right">
+                    <button type="button"
+                            class="cg-btn cg-btn-secondary cg-btn-sm"
+                            data-theme-toggle
+                            aria-pressed="false"
+                            aria-label="Aktifkan tema gelap">
+                        <span data-theme-label>Tema Gelap</span>
                     </button>
 
-                    <ul class="navbar-nav ml-auto">
+                    <div class="position-relative" id="cg-user-menu-wrap">
+                        <button type="button"
+                                class="cg-user-trigger"
+                                id="cg-user-menu-btn"
+                                aria-haspopup="menu"
+                                aria-expanded="false"
+                                aria-controls="cg-user-menu">
+                            <span class="cg-avatar-initial" aria-hidden="true">{{ $initials }}</span>
+                            <span class="d-none d-sm-inline">{{ $displayName }}</span>
+                            <i class="fas fa-chevron-down" style="font-size: 11px;" aria-hidden="true"></i>
+                        </button>
 
-                        <!-- Nav Item - User Information -->
-                        <li class="nav-item dropdown no-arrow">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
-                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                <span class="mr-2 d-none d-lg-inline text-gray-600 small">
-                                    {{auth()->user()->nama}}
-                                </span>
-                                <img class="img-profile rounded-circle"
-                                    src="{{asset('sbadmin2/img/undraw_profile.svg')}}">
+                        <div class="dropdown-menu dropdown-menu-end"
+                             id="cg-user-menu"
+                             role="menu"
+                             aria-labelledby="cg-user-menu-btn"
+                             style="right: 0; left: auto; min-width: 210px; margin-top: 6px;">
+                            <div class="px-3 py-2">
+                                <div style="font-weight: 600; font-size: 14px; color: var(--cg-ink);">{{ $displayName }}</div>
+                                <div class="mt-1">
+                                    <span class="cg-status-badge cg-status-success">{{ $currentUser->role ?? 'User' }}</span>
+                                </div>
+                            </div>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="{{ route('pengaturan.index') }}" role="menuitem">
+                                <i class="fas fa-cog me-2" aria-hidden="true"></i> Pengaturan Akun
                             </a>
-                            <!-- Dropdown - User Information -->
-                            <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
-                                aria-labelledby="userDropdown">
-                                <a class="dropdown-item" href="#">
-                                    <div class="badge badge-success
-                                    justify-content-center d-flex">
-                                      {{auth()->user()->role}}
-                                    </div>
-                                </a>
-                               <a class="dropdown-item" href="{{ route('pengaturan.index') }}">
-                                    <i class="fas fa-cog me-1"></i> Pengaturan
-                                </a>
-                               <div class="dropdown-divider"></div>
-                                <form method="POST" action="{{ route('logout') }}">
-                                    @csrf
-                                    <button type="submit" class="dropdown-item">
-                                        <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
-                                        Logout
-                                    </button>
-                                </form>
-                        </li>
-
-                    </ul>
-
-                </nav>
-                <!-- End of Topbar -->
-
-                <!-- Begin Page Content -->
-                <div class="container-fluid">
-
-                    @yield('content')
-
-                </div>
-                <!-- /.container-fluid -->
-
-            </div>
-            <!-- End of Main Content -->
-
-            <!-- Footer -->
-            <footer class="sticky-footer bg-white">
-                <div class="container my-auto">
-                    <div class="copyright text-center my-auto">
-                        <span>Copyright &copy; Ry Website 2025</span>
+                            <div class="dropdown-divider"></div>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="dropdown-item" role="menuitem">
+                                    <i class="fas fa-sign-out-alt me-2" aria-hidden="true"></i> Keluar
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
+            </header>
+
+            <main class="cg-content" id="konten-utama">
+                @if (session('success'))
+                    <div class="alert alert-success mb-3" role="status">{{ session('success') }}</div>
+                @endif
+                @if (session('warning'))
+                    <div class="alert alert-warning mb-3" role="alert">{{ session('warning') }}</div>
+                @endif
+                @if (session('error'))
+                    <div class="alert alert-danger mb-3" role="alert">{{ session('error') }}</div>
+                @endif
+
+                @yield('content')
+            </main>
+
+            <footer class="cg-footer">
+                &copy; {{ date('Y') }} Catatan Guru, SMK Muhammadiyah 4 Boyolali.
             </footer>
-            <!-- End of Footer -->
-
-        </div>
-        <!-- End of Content Wrapper -->
-
-    </div>
-    <!-- End of Page Wrapper -->
-
-    <!-- Scroll to Top Button-->
-    <a class="scroll-to-top rounded" href="#page-top">
-        <i class="fas fa-angle-up"></i>
-    </a>
-
-    <!-- Logout Modal-->
-    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
-                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">×</span>
-                    </button>
-                </div>
-                <div class="modal-body">Select "Logout" below if you are ready to end your current session.</div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" type="button" data-dismiss="modal">Cancel</button>
-                    <a class="btn btn-primary" href="login.html">Logout</a>
-                </div>
-            </div>
         </div>
     </div>
-    <style>
-    .hover-shadow-sm:hover {
-        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08) !important;
-        transform: translateY(-2px);
-        transition: all 0.3s ease-in-out;
-    }
 
-    .transition {
-        transition: all 0.3s ease-in-out;
-    }
-</style>
+    <script>
+        (function () {
+            var btn = document.getElementById('cg-user-menu-btn');
+            var menu = document.getElementById('cg-user-menu');
+            var wrap = document.getElementById('cg-user-menu-wrap');
+            if (!btn || !menu || !wrap) return;
 
-@include('layouts/footer')
+            function setOpen(open) {
+                menu.classList.toggle('show', open);
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            }
+
+            btn.addEventListener('click', function () {
+                setOpen(!menu.classList.contains('show'));
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!wrap.contains(e.target)) {
+                    setOpen(false);
+                }
+            });
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && menu.classList.contains('show')) {
+                    setOpen(false);
+                    btn.focus();
+                }
+            });
+        })();
+    </script>
+
+@include('layouts.footer')

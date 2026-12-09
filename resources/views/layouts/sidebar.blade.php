@@ -1,86 +1,120 @@
-            <!-- Sidebar - Brand -->
-            <a class="sidebar-brand d-flex align-items-center justify-content-center" href="{{ route('welcome') }}">
-                <div class="sidebar-brand-icon">
-                    <i class="fas fa-tasks"></i>
-                </div>
-                <div class="sidebar-brand-text mx-2">Catatan Guru</div>
-            </a>
-                <!-- Divider -->
-            <hr class="sidebar-divider my-0">
+@php
+    $isAdmin = auth()->check() && auth()->user()->role === 'Admin';
+    $aktif = $menuAktif ?? '';
+@endphp
 
-            <!-- Nav Item - Dashboard -->
-            <li class="nav-item {{ $menuDashboard ?? '' }}">
-                <a class="nav-link" href="{{ url('dashboard') }}">
-                    <i class="fas fa-fw fa-tachometer-alt"></i>
-                    <span>Dashboard</span>
+<aside class="cg-sidebar" id="cg-sidebar" aria-label="Navigasi samping">
+    <a class="cg-sidebar-brand" href="{{ route('welcome') }}">
+        <img src="{{ asset('img/download-removebg-preview.png') }}" alt="Logo SMK Muhammadiyah 4 Boyolali" width="28" height="28">
+        <span class="cg-sidebar-label">Catatan Guru</span>
+    </a>
+
+    <nav class="cg-sidebar-nav" aria-label="Menu utama">
+        <div class="cg-nav-group-label">Utama</div>
+        <ul class="cg-nav-list">
+            <li>
+                <a class="cg-nav-link {{ request()->routeIs('dashboard') || request()->routeIs('guru.dashboard') || $aktif === 'dashboard' || !empty($menuDashboard) ? 'is-active' : '' }}"
+                   href="{{ $isAdmin ? route('dashboard') : route('guru.dashboard') }}"
+                   aria-label="Dashboard"
+                   @if(request()->routeIs('dashboard') || request()->routeIs('guru.dashboard')) aria-current="page" @endif>
+                    <i class="fas fa-home" aria-hidden="true"></i>
+                    <span class="cg-sidebar-label">Dashboard</span>
                 </a>
             </li>
-
-
-            <!-- Divider -->
-            <hr class="sidebar-divider">
-           @if (auth()->check() && auth()->user()->role == 'Admin')
-            <div class="sidebar-heading">
-                MENU ADMIN
-            </div>
-            <!-- Nav Item - Charts -->
-           <li class="nav-item {{ isset($menuAdminUser) ? $menuAdminUser : '' }}">
-                <a class="nav-link" href="{{ url('user') }}">
-                        <i class="fas fa-fw fa-user"></i>
-                    <span>Data User</span>
-                </a>
-            </li>
-              <li class="nav-item {{ isset($menuAdminKelas) ? $menuAdminKelas : '' }}">
-                <a class="nav-link" href="{{ route('kelas.index') }}">
-                    <i class="fas fa-fw fa-tasks"></i>
-                    <span>Data Kelas</span>
-                </a>
-
-            <li class="nav-item {{ isset($menuAdminJadwal) ? $menuAdminJadwal : '' }}">
-                <a class="nav-link" href="{{ route('admin.jadwal.index') }}">
-                    <i class="fas fa-fw fa-calendar-alt"></i>
-                    <span>Data Jadwal</span>
-                </a>
-            </li>
-
-            @else
-                      <!-- Heading -->
-            <div class="sidebar-heading">
-                                MENU GURU
-            </div>
-
-
-
-            <li class="nav-item {{ $menuAktif == 'catatan' ? 'active' : '' }}">
-            <a class="nav-link" href="{{ route('guru.dashboard') }}">
-                <i class="fas fa-book"></i>
-                <span>Catatanku</span>
-            </a>
-            </li>
-
-            <li class="nav-item {{ ($menuAktif ?? '') == 'absensi' ? 'active' : '' }}">
-                <a href="{{ route('guru.absensi.kelas') }}" class="nav-link">
-                    <i class="fas fa-calendar-check"></i>
-                    <span>Absensi</span>
-                </a>
-            </li>
-
-
-            <li class="nav-item {{ $menuAktif == 'akun' ? 'active' : '' }}">
-                <a class="nav-link" href="{{ route('guru.akun.index') }}">
-                    <i class="fas fa-user"></i>
-                    <span>Detail Akun</span>
-                </a>
-            </li>
-
-            <!-- Divider -->
-            <hr class="sidebar-divider d-none d-md-block">
-
-            <!-- Sidebar Toggler (Sidebar) -->
-            <div class="text-center d-none d-md-inline">
-                <button class="rounded-circle border-0" id="sidebarToggle"></button>
-            </div>
-
-            @endif
         </ul>
-        <!-- End of Sidebar -->
+
+        @if ($isAdmin)
+            <div class="cg-nav-group-label">Administrasi</div>
+            <ul class="cg-nav-list">
+                <li>
+                    <a class="cg-nav-link {{ request()->routeIs('user.*') || !empty($menuAdminUser) ? 'is-active' : '' }}"
+                       href="{{ route('user.index') }}"
+                       aria-label="Data User"
+                       @if(request()->routeIs('user.*')) aria-current="page" @endif>
+                        <i class="fas fa-users" aria-hidden="true"></i>
+                        <span class="cg-sidebar-label">Data User</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="cg-nav-link {{ request()->routeIs('kelas.*') || request()->routeIs('murid.*') || !empty($menuAdminKelas) ? 'is-active' : '' }}"
+                       href="{{ route('kelas.index') }}"
+                       aria-label="Data Kelas"
+                       @if(request()->routeIs('kelas.*') || request()->routeIs('murid.*')) aria-current="page" @endif>
+                        <i class="fas fa-chalkboard" aria-hidden="true"></i>
+                        <span class="cg-sidebar-label">Data Kelas</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="cg-nav-link {{ request()->routeIs('admin.mapel.*') || !empty($menuAdminMapel) ? 'is-active' : '' }}"
+                       href="{{ route('admin.mapel.index') }}"
+                       aria-label="Mata Pelajaran"
+                       @if(request()->routeIs('admin.mapel.*')) aria-current="page" @endif>
+                        <i class="fas fa-book-open" aria-hidden="true"></i>
+                        <span class="cg-sidebar-label">Mata Pelajaran</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="cg-nav-link {{ request()->routeIs('admin.jadwal.*') || !empty($menuAdminJadwal) ? 'is-active' : '' }}"
+                       href="{{ route('admin.jadwal.index') }}"
+                       aria-label="Data Jadwal"
+                       @if(request()->routeIs('admin.jadwal.*')) aria-current="page" @endif>
+                        <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                        <span class="cg-sidebar-label">Data Jadwal</span>
+                    </a>
+                </li>
+            </ul>
+        @else
+            <div class="cg-nav-group-label">Kegiatan Mengajar</div>
+            <ul class="cg-nav-list">
+                <li>
+                    <a class="cg-nav-link {{ request()->routeIs('guru.jadwal') || $aktif === 'jadwal' ? 'is-active' : '' }}"
+                       href="{{ route('guru.jadwal') }}"
+                       aria-label="Jadwal Mengajar"
+                       @if(request()->routeIs('guru.jadwal')) aria-current="page" @endif>
+                        <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                        <span class="cg-sidebar-label">Jadwal Mengajar</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="cg-nav-link {{ request()->routeIs('guru.catatan.*') || $aktif === 'catatan' ? 'is-active' : '' }}"
+                       href="{{ route('guru.catatan.index') }}"
+                       aria-label="Catatan Harian"
+                       @if(request()->routeIs('guru.catatan.*')) aria-current="page" @endif>
+                        <i class="fas fa-book" aria-hidden="true"></i>
+                        <span class="cg-sidebar-label">Catatan Harian</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="cg-nav-link {{ request()->routeIs('guru.absensi.*') || $aktif === 'absensi' ? 'is-active' : '' }}"
+                       href="{{ route('guru.absensi.kelas') }}"
+                       aria-label="Absensi Siswa"
+                       @if(request()->routeIs('guru.absensi.*')) aria-current="page" @endif>
+                        <i class="fas fa-clipboard-check" aria-hidden="true"></i>
+                        <span class="cg-sidebar-label">Absensi Siswa</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="cg-nav-link {{ request()->routeIs('guru.akun.*') || $aktif === 'akun' ? 'is-active' : '' }}"
+                       href="{{ route('guru.akun.index') }}"
+                       aria-label="Detail Akun"
+                       @if(request()->routeIs('guru.akun.*')) aria-current="page" @endif>
+                        <i class="fas fa-user" aria-hidden="true"></i>
+                        <span class="cg-sidebar-label">Detail Akun</span>
+                    </a>
+                </li>
+            </ul>
+        @endif
+    </nav>
+
+    <div class="cg-sidebar-footer">
+        <button type="button"
+                id="cg-sidebar-collapse"
+                class="cg-collapse-btn"
+                aria-expanded="true"
+                aria-controls="cg-sidebar"
+                aria-label="Ciutkan atau lebarkan sidebar">
+            <i class="fas fa-bars" aria-hidden="true"></i>
+            <span class="cg-sidebar-label">Ciutkan menu</span>
+        </button>
+    </div>
+</aside>

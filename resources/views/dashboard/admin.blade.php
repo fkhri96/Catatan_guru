@@ -1,76 +1,91 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container-fluid py-4" style="min-height: 70vh;">
-    <!-- Header Dashboard -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2 class="text-dark fw-bold"><i class="fas fa-chart-line me-2"></i> Dashboard Admin</h2>
-        <div class="d-flex align-items-center">
-            <span class="me-2 text-muted d-none d-md-block">{{ Auth::user()->name }}</span>
-            <img src="https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name) }}" class="rounded-circle shadow-sm" width="40" height="40" alt="Avatar">
+<div>
+    <div class="cg-page-header">
+        <div>
+            <h1 class="cg-page-title">Dashboard Admin</h1>
+            <p class="cg-page-subtitle">Ringkasan pengguna, kelas, dan data murid sekolah.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('kelas.create') }}" class="cg-btn cg-btn-secondary">Tambah Kelas</a>
+            <a href="{{ route('user.create') }}" class="cg-btn cg-btn-primary">Tambah User</a>
         </div>
     </div>
 
-    <!-- Statistik Dashboard -->
-    <div class="row g-4 mb-4">
-        <div class="col-lg-4 col-md-6 col-sm-12 mb-3">
-            <div class="card card-hover-animation card-info-on-hover h-100 border-0 shadow-sm p-3 bg-white text-dark">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h5 class="card-title text-uppercase mb-0">Total User</h5>
-                            <h1 class="display-4 fw-bold mt-2">{{ $jumlahUser }}</h1>
-                        </div>
-                        <i class="fas fa-users fa-3x opacity-25"></i>
-                    </div>
-                </div>
-            </div>
+    <section class="cg-metric-strip" aria-label="Ringkasan data sekolah">
+        <div class="cg-metric-cell">
+            <p class="cg-metric-label">Total User</p>
+            <p class="cg-metric-value">{{ $jumlahUser }}</p>
+            <p class="cg-metric-meta">Seluruh akun terdaftar</p>
+        </div>
+        <div class="cg-metric-cell">
+            <p class="cg-metric-label">Admin</p>
+            <p class="cg-metric-value">{{ $jumlahAdmin }}</p>
+            <p class="cg-metric-meta">Pengelola sistem</p>
+        </div>
+        <div class="cg-metric-cell">
+            <p class="cg-metric-label">Guru</p>
+            <p class="cg-metric-value">{{ $jumlahGuru }}</p>
+            <p class="cg-metric-meta">Pengajar aktif</p>
+        </div>
+        @isset($jumlahKelas)
+        <div class="cg-metric-cell">
+            <p class="cg-metric-label">Total Kelas</p>
+            <p class="cg-metric-value">{{ $jumlahKelas }}</p>
+            <p class="cg-metric-meta">Rombongan belajar</p>
+        </div>
+        @endisset
+        @isset($jumlahMurid)
+        <div class="cg-metric-cell">
+            <p class="cg-metric-label">Total Murid</p>
+            <p class="cg-metric-value">{{ $jumlahMurid }}</p>
+            <p class="cg-metric-meta">Siswa terdaftar</p>
+        </div>
+        @endisset
+    </section>
+
+    <section class="cg-panel" aria-labelledby="heading-daftar-kelas">
+        <div class="cg-panel-header">
+            <h2 class="cg-panel-title" id="heading-daftar-kelas">Daftar Kelas</h2>
+            <a href="{{ route('kelas.index') }}" class="cg-btn cg-btn-secondary cg-btn-sm">Kelola Semua Kelas</a>
         </div>
 
-        <div class="col-lg-4 col-md-6 col-sm-12 mb-3">
-            <div class="card card-hover-animation card-dark-on-hover h-100 border-0 shadow-sm p-3 bg-white text-dark">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h5 class="card-title text-uppercase mb-0">Total Admin</h5>
-                            <h1 class="display-4 fw-bold mt-2">{{ $jumlahAdmin }}</h1>
-                        </div>
-                        <i class="fas fa-user-shield fa-3x opacity-25"></i>
-                    </div>
-                </div>
+        @if ($kelas->count() > 0)
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Nama Kelas</th>
+                            <th scope="col">Jumlah Murid</th>
+                            <th scope="col" class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($kelas as $k)
+                            @php
+                                $muridCount = $k->murids_count ?? $k->murid_count ?? 0;
+                            @endphp
+                            <tr>
+                                <td style="font-weight: 500;">{{ $k->nama_kelas }}</td>
+                                <td class="cg-mono">{{ $muridCount }} siswa</td>
+                                <td class="text-end">
+                                    <a href="{{ route('kelas.show', $k->id) }}" class="cg-btn cg-btn-secondary cg-btn-sm">
+                                        Lihat Murid
+                                    </a>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
-        </div>
-
-        <div class="col-lg-4 col-md-12 col-sm-12 mb-3">
-            <div class="card card-hover-animation card-warning-on-hover h-100 border-0 shadow-sm p-3 bg-white text-dark">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h5 class="card-title text-uppercase mb-0">Total Guru</h5>
-                            <h1 class="display-4 fw-bold mt-2">{{ $jumlahGuru }}</h1>
-                        </div>
-                        <i class="fas fa-user-graduate fa-3x opacity-25"></i>
-                    </div>
-                </div>
+        @else
+            <div class="cg-empty-state">
+                <h3>Belum ada data kelas</h3>
+                <p>Tambahkan kelas pertama agar data murid dan jadwal mengajar dapat diatur.</p>
+                <a href="{{ route('kelas.create') }}" class="cg-btn cg-btn-primary">Tambah Kelas Pertama</a>
             </div>
-        </div>
-    </div>
-
-    <!-- DATA KELAS -->
-    <div class="row g-4">
-        @foreach ($kelas as $k)
-        <div class="col-lg-4 col-md-6 col-sm-12 mb-3">
-            <div class="card border-0 shadow-sm p-3 h-100">
-                <div class="card-body">
-                    <h5 class="fw-bold mb-1">{{ $k->nama_kelas }}</h5>
-                    <p class="text-muted mb-0">
-                        Jumlah Murid: {{ $k->murid_count }}
-                    </p>
-                </div>
-            </div>
-        </div>
-        @endforeach
-    </div>
-</div> <!-- Hanya satu closing div untuk container utama -->
-
+        @endif
+    </section>
+</div>
 @endsection
