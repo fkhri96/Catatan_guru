@@ -382,10 +382,9 @@
             text-decoration: none;
         }
 
-        .cg-cam-cue.is-arrived {
-            background-color: rgba(9, 105, 218, 0.9);
-            border-color: rgba(191, 219, 254, 0.8);
-            color: #FFFFFF;
+        .cg-cam-cue.is-hidden {
+            opacity: 0;
+            pointer-events: none;
         }
 
         /* Sticky Scroll Scrubbing aktif hanya bila pengguna mengizinkan gerakan */
@@ -973,18 +972,16 @@
 
         function updateBadge(p) {
             if (!cueLabel || !cueIcon || !cueBadge) return;
-            if (p >= 0.85) {
-                cueIcon.textContent = '\u2713';
-                cueLabel.textContent = 'Memasuki area ruang kelas';
-                cueBadge.classList.add('is-arrived');
+            if (p >= 0.80) {
+                cueBadge.classList.add('is-hidden');
             } else if (p >= 0.25) {
                 cueIcon.textContent = '\u2193';
                 cueLabel.textContent = 'Masuk melewati gerbang sekolah';
-                cueBadge.classList.remove('is-arrived');
+                cueBadge.classList.remove('is-hidden');
             } else {
                 cueIcon.textContent = '\u2193';
                 cueLabel.textContent = 'Gulir untuk masuk ke gerbang';
-                cueBadge.classList.remove('is-arrived');
+                cueBadge.classList.remove('is-hidden');
             }
         }
 

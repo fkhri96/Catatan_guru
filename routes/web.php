@@ -30,6 +30,8 @@ Route::middleware('auth')->group(function () {
     Route::prefix('pengaturan')->group(function () {
         Route::get('/', [PengaturanController::class, 'index'])->name('pengaturan.index');
         Route::post('/update', [PengaturanController::class, 'update'])->name('pengaturan.update');
+        Route::post('/foto', [PengaturanController::class, 'updateFoto'])->name('pengaturan.foto.update');
+        Route::delete('/foto', [PengaturanController::class, 'deleteFoto'])->name('pengaturan.foto.delete');
     });
 
     // Rute khusus Guru

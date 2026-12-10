@@ -47,7 +47,14 @@
                                 aria-haspopup="menu"
                                 aria-expanded="false"
                                 aria-controls="cg-user-menu">
-                            <span class="cg-avatar-initial" aria-hidden="true">{{ $initials }}</span>
+                            @if (!empty($currentUser->foto_profil_url))
+                                <img src="{{ $currentUser->foto_profil_url }}"
+                                     alt="Foto profil {{ $displayName }}"
+                                     class="cg-avatar-photo"
+                                     width="24" height="24">
+                            @else
+                                <span class="cg-avatar-initial" aria-hidden="true">{{ $initials }}</span>
+                            @endif
                             <span class="d-none d-sm-inline">{{ $displayName }}</span>
                             <i class="fas fa-chevron-down" style="font-size: 11px;" aria-hidden="true"></i>
                         </button>

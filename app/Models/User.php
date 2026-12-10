@@ -21,6 +21,7 @@ class User extends Authenticatable
         'nama',
         'email',
         'role',
+        'foto_profil',
         'password',
     ];
 
@@ -45,5 +46,19 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function getFotoProfilUrlAttribute(): ?string
+    {
+        if (empty($this->foto_profil)) {
+            return null;
+        }
+
+        $relativePath = ltrim($this->foto_profil, '/');
+        if (!file_exists(public_path($relativePath))) {
+            return null;
+        }
+
+        return asset($relativePath);
     }
 }
