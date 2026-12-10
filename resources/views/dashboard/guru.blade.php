@@ -3,18 +3,21 @@
 @section('content')
 @php
     $guruNama = Auth::user()->nama ?? Auth::user()->name ?? 'Guru';
-    $tanggalHariIni = $hariSekarang . ', ' . \Carbon\Carbon::now()->format('d/m/Y') . ' | ' . \Carbon\Carbon::now()->format('H:i') . ' WIB';
 @endphp
 <div>
-    <x-smk-camera-banner
-        media="sekolah-2"
-        kicker="Ruang Kerja Guru | SMK Muhammadiyah 4 Boyolali"
-        :title="'Selamat datang, ' . $guruNama"
-        :subtitle="$tanggalHariIni"
-    >
-        <a href="{{ route('guru.absensi.kelas') }}" class="cg-btn cg-btn-banner-ghost">Input Absensi</a>
-        <a href="{{ route('guru.catatan.create') }}" class="cg-btn cg-btn-primary">Buat Catatan</a>
-    </x-smk-camera-banner>
+    <div class="cg-page-header">
+        <div>
+            <h1 class="cg-page-title">Selamat datang, {{ $guruNama }}</h1>
+            <p class="cg-page-subtitle">
+                {{ $hariSekarang }}, {{ \Carbon\Carbon::now()->format('d/m/Y') }} &middot;
+                <span class="cg-mono">{{ \Carbon\Carbon::now()->format('H:i') }} WIB</span>
+            </p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('guru.absensi.kelas') }}" class="cg-btn cg-btn-secondary">Input Absensi</a>
+            <a href="{{ route('guru.catatan.create') }}" class="cg-btn cg-btn-primary">Buat Catatan</a>
+        </div>
+    </div>
 
     <section class="cg-metric-strip" aria-label="Ringkasan kegiatan mengajar">
         <div class="cg-metric-cell">

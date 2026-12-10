@@ -2,15 +2,16 @@
 
 @section('content')
 <div>
-    <x-smk-camera-banner
-        media="sekolah-1"
-        kicker="Panel Administrasi | SMK Muhammadiyah 4 Boyolali"
-        title="Dashboard Admin"
-        subtitle="Ringkasan pengguna, kelas, mata pelajaran, dan data murid sekolah."
-    >
-        <a href="{{ route('kelas.create') }}" class="cg-btn cg-btn-banner-ghost">Tambah Kelas</a>
-        <a href="{{ route('user.create') }}" class="cg-btn cg-btn-primary">Tambah User</a>
-    </x-smk-camera-banner>
+    <div class="cg-page-header">
+        <div>
+            <h1 class="cg-page-title">Dashboard Admin</h1>
+            <p class="cg-page-subtitle">Ringkasan pengguna, kelas, dan data murid sekolah.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('kelas.create') }}" class="cg-btn cg-btn-secondary">Tambah Kelas</a>
+            <a href="{{ route('user.create') }}" class="cg-btn cg-btn-primary">Tambah User</a>
+        </div>
+    </div>
 
     <section class="cg-metric-strip" aria-label="Ringkasan data sekolah">
         <div class="cg-metric-cell">
