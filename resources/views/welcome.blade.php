@@ -9,14 +9,13 @@
         return null;
     };
 
-    $school1Anim   = $findSchoolAsset('sekolah-1', ['gif', 'webp', 'jpg', 'jpeg', 'png']) ?? $findSchoolAsset('hero-sekolah');
-    $school1Static = $findSchoolAsset('sekolah-1', ['jpg', 'jpeg', 'png', 'webp', 'gif']) ?? $school1Anim;
-
-    $school2Anim   = $findSchoolAsset('sekolah-2', ['gif', 'webp', 'jpg', 'jpeg', 'png']) ?? $school1Anim;
-    $school2Static = $findSchoolAsset('sekolah-2', ['jpg', 'jpeg', 'png', 'webp', 'gif']) ?? $school2Anim;
-
-    $hasAnimatedGate = ($school1Anim && str_ends_with(strtolower($school1Anim), '.gif'))
-        || ($school2Anim && str_ends_with(strtolower($school2Anim), '.gif'));
+    $heroVideo = null;
+    foreach (['img/sekolah/sekolah4.mp4', 'sekolah4.mp4'] as $candidateVideo) {
+        if (file_exists(public_path($candidateVideo))) {
+            $heroVideo = asset($candidateVideo);
+            break;
+        }
+    }
 
     $aboutPhoto = $findSchoolAsset('tentang-sekolah', ['jpg', 'jpeg', 'png', 'webp', 'gif']) ?? asset('enno/assets/img/apaaja.png');
     $schoolLogo = $findSchoolAsset('logo-sekolah', ['png', 'webp', 'jpg', 'jpeg']) ?? asset('img/download-removebg-preview.png');
@@ -185,27 +184,25 @@
         }
 
         /* ==========================================================================
-           Panggung Kamera Hero: "Dari Atas Masuk ke Dalam"
-           Default tanpa gerak (aman untuk non-JS & reduced-motion);
-           koreografi kamera aktif hanya pada prefers-reduced-motion: no-preference.
+           Hero Video Scroll Scrubbing (sekolah4.mp4)
+           Default statis di frame awal (aman untuk non-JS & reduced-motion);
+           sticky scroll scrubbing aktif hanya pada prefers-reduced-motion: no-preference.
            ========================================================================== */
 
         .cg-camera-track {
             --cam-p: 0;
-            --cam-outer-o: 1;
-            --cam-inner-o: 0;
             position: relative;
-            background-color: #0F172A;
+            background-color: #0B1221;
         }
 
         .cg-camera-stage {
             position: relative;
-            min-height: 500px;
+            min-height: 520px;
             display: flex;
             flex-direction: column;
             justify-content: center;
             overflow: hidden;
-            background-color: #0F172A;
+            background-color: #0B1221;
             color: #FFFFFF;
             border-bottom: 1px solid var(--cg-header-border);
         }
@@ -214,71 +211,44 @@
             position: absolute;
             inset: 0;
             z-index: 0;
-            transform-origin: 50% 52%;
         }
 
-        .cg-cam-layer {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-        }
-
-        .cg-cam-layer picture {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
-
-        .cg-cam-layer--outer {
-            z-index: 1;
-            opacity: var(--cam-outer-o);
-            transform-origin: 48% 58%;
-        }
-
-        .cg-cam-layer--inner {
-            z-index: 2;
-            opacity: var(--cam-inner-o);
-            transform-origin: 48% 56%;
-            pointer-events: none;
-        }
-
-        .cg-hero-bg {
+        .cg-hero-video {
             display: block;
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: 50% 52%;
-            filter: contrast(1.04) saturate(1.03);
+            object-position: center center;
+            background-color: #0B1221;
+            pointer-events: none;
         }
 
-        /* Cadangan visual arsitektural halaman sekolah bila file media tidak ada */
+        /* Cadangan visual arsitektural halaman sekolah bila file video tidak ditemukan */
         .cg-aerial-fallback {
             width: 100%;
             height: 100%;
-            background-color: #0F172A;
+            background-color: #0B1221;
             background-image:
-                linear-gradient(180deg, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0.8) 100%),
-                radial-gradient(ellipse at 65% 42%, rgba(9, 105, 218, 0.28) 0%, rgba(15, 23, 42, 0) 62%);
+                linear-gradient(180deg, rgba(11, 18, 33, 0.25) 0%, rgba(11, 18, 33, 0.85) 100%),
+                radial-gradient(ellipse at 65% 42%, rgba(9, 105, 218, 0.28) 0%, rgba(11, 18, 33, 0) 62%);
         }
 
-        /* Scrim terkalibrasi: kontras teks putih >= 8.36:1 bahkan di atas fasad terang */
+        /* Overlay gradasi asimetris: sisi kiri gelap untuk keterbacaan teks putih, sisi kanan terbuka untuk gerbang */
         .cg-hero-scrim {
             position: absolute;
             inset: 0;
-            z-index: 3;
-            background:
-                linear-gradient(180deg, rgba(15, 23, 42, 0.58) 0%, rgba(15, 23, 42, 0.22) 38%, rgba(15, 23, 42, 0.82) 100%),
-                linear-gradient(100deg, rgba(15, 23, 42, 0.90) 0%, rgba(15, 23, 42, 0.78) 48%, rgba(15, 23, 42, 0.34) 100%);
+            z-index: 2;
+            background: linear-gradient(90deg, rgba(11, 18, 33, 0.92) 0%, rgba(11, 18, 33, 0.62) 48%, rgba(11, 18, 33, 0.25) 100%);
+            pointer-events: none;
         }
 
         /* Bingkai bidik arsitektural tipis sebagai penanda perspektif kamera */
         .cg-cam-frame {
             position: absolute;
             inset: 20px;
-            z-index: 4;
+            z-index: 3;
             pointer-events: none;
-            border: 1px solid rgba(203, 213, 225, 0.18);
+            border: 1px solid rgba(203, 213, 225, 0.16);
         }
 
         .cg-cam-frame::before,
@@ -369,12 +339,12 @@
             text-decoration: none;
         }
 
-        /* Penanda arah masuk dan tombol jeda animasi di bagian bawah frame kamera */
+        /* Badge indikator progres scroll di pojok kiri bawah frame kamera */
         .cg-cam-cue-wrap {
             position: absolute;
             left: 0;
             right: 0;
-            bottom: 52px;
+            bottom: 56px;
             z-index: 5;
             pointer-events: none;
         }
@@ -383,134 +353,72 @@
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            justify-content: space-between;
+            justify-content: flex-start;
             gap: 8px 12px;
         }
 
-        .cg-cam-cue,
-        .cg-cam-pause {
+        .cg-cam-cue {
             pointer-events: auto;
             display: inline-flex;
             align-items: center;
             gap: 8px;
             min-height: 40px;
-            padding: 6px 12px;
-            background-color: rgba(15, 23, 42, 0.84);
+            padding: 6px 14px;
+            background-color: rgba(11, 18, 33, 0.86);
             border: 1px solid rgba(203, 213, 225, 0.42);
             border-radius: var(--cg-radius-xs);
             color: #F8FAFC;
             font-family: var(--cg-font-sans);
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 500;
             text-decoration: none;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
         }
 
-        .cg-cam-cue:hover,
-        .cg-cam-pause:hover {
+        .cg-cam-cue:hover {
             background-color: #1E293B;
             color: #FFFFFF;
             border-color: #FFFFFF;
             text-decoration: none;
         }
 
-        /* Koreografi kamera 2-tahap (Sekolah 1 -> scroll masuk gerbang Sekolah 2) */
+        .cg-cam-cue.is-arrived {
+            background-color: rgba(9, 105, 218, 0.9);
+            border-color: rgba(191, 219, 254, 0.8);
+            color: #FFFFFF;
+        }
+
+        /* Sticky Scroll Scrubbing aktif hanya bila pengguna mengizinkan gerakan */
         @media (prefers-reduced-motion: no-preference) {
             html.has-cam-motion .cg-camera-track {
-                height: 152dvh;
+                height: 240vh;
+                height: 240dvh;
             }
 
             html.has-cam-motion .cg-camera-stage {
                 position: sticky;
-                top: 64px;
-                height: calc(100dvh - 64px);
-                min-height: 480px;
-                perspective: 1400px;
+                top: 0;
+                height: 100vh;
+                height: 100dvh;
+                min-height: 520px;
             }
 
-            /* Tahap 1: Tampilan luar sekolah (sekolah-1.gif) turun lalu dolly menuju gerbang */
-            html.has-cam-motion .cg-cam-layer--outer {
-                will-change: transform, opacity;
-                transform:
-                    translate3d(0, calc(var(--cam-p) * 1.5%), 0)
-                    scale(calc(1.03 + var(--cam-p) * 0.42))
-                    rotateX(calc(2deg - var(--cam-p) * 2deg));
-                transition: transform 0.08s linear;
-            }
-
-            /* Tahap 2: Saat di-scroll masuk melewati gerbang (sekolah-2.gif) */
-            html.has-cam-motion .cg-cam-layer--inner {
-                will-change: transform, opacity;
-                transform:
-                    translate3d(0, calc((1 - var(--cam-p)) * 1.5%), 0)
-                    scale(calc(0.96 + var(--cam-p) * 0.38));
-                transition: transform 0.08s linear;
-            }
-
-            html.has-cam-motion.cam-entering .cg-cam-world {
-                animation: cgAerialDescent 1.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-            }
-
-            @keyframes cgAerialDescent {
-                0% {
-                    transform: translate3d(0, -6%, 0) scale(1.18) rotateX(6deg);
-                    filter: brightness(1.06);
-                }
-                100% {
-                    transform: translate3d(0, 0%, 0) scale(1) rotateX(0deg);
-                    filter: brightness(1);
-                }
+            html.has-cam-motion .cg-hero-inner {
+                padding-top: 96px;
             }
 
             html.has-cam-motion .cg-cam-frame {
-                will-change: transform, opacity;
-                transform: scale(calc(1 + var(--cam-p) * 0.14));
-                opacity: calc(1 - var(--cam-p) * 0.85);
-            }
-
-            html.has-cam-motion.cam-entering .cg-cam-frame {
-                animation: cgFrameSettle 1.25s cubic-bezier(0.16, 1, 0.3, 1) both;
-            }
-
-            @keyframes cgFrameSettle {
-                0% {
-                    opacity: 0;
-                    transform: scale(1.06);
-                }
-                100% {
-                    opacity: 1;
-                    transform: scale(1);
-                }
+                will-change: opacity;
+                opacity: calc(1 - var(--cam-p) * 0.65);
             }
 
             html.has-cam-motion .cg-hero-copy-plane {
                 will-change: transform, opacity;
-                transform:
-                    translate3d(0, calc(var(--cam-p) * -36px), 0)
-                    scale(calc(1 + var(--cam-p) * 0.03));
-                opacity: calc(1 - var(--cam-p) * 0.82);
+                transform: translate3d(0, calc(var(--cam-p) * -28px), 0);
+                opacity: calc(1 - max(0, (var(--cam-p) - 0.62) / 0.38) * 0.72);
             }
 
-            html.has-cam-motion.cam-entering .cg-hero-copy-plane {
-                animation: cgCopyArrive 1.0s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
-            }
-
-            @keyframes cgCopyArrive {
-                0% {
-                    opacity: 0;
-                    transform: translate3d(0, 22px, 0) scale(0.98);
-                }
-                100% {
-                    opacity: 1;
-                    transform: translate3d(0, 0, 0) scale(1);
-                }
-            }
-
-            html.has-cam-motion .cg-cam-cue-wrap {
-                opacity: calc(1 - min(1, var(--cam-p) * 1.4));
-                transform: translate3d(0, calc(var(--cam-p) * 10px), 0);
-            }
-
-            /* Transisi masuk ke ruang dalam saat seksi berikutnya muncul */
+            /* Transisi kedalaman satu kali untuk seksi di bawah hero */
             html.has-cam-motion .cg-depth-reveal {
                 opacity: 0;
                 transform: translate3d(0, 28px, 0) scale(0.985);
@@ -765,8 +673,13 @@
 
             @media (prefers-reduced-motion: no-preference) {
                 html.has-cam-motion .cg-camera-track {
-                    height: 176dvh;
+                    height: 260vh;
+                    height: 260dvh;
                 }
+            }
+
+            .cg-cam-cue-wrap {
+                bottom: 68px;
             }
 
             .cg-feature-band {
@@ -843,32 +756,14 @@
     <section class="cg-camera-track" id="beranda" aria-label="Pengantar Catatan Guru">
         <div class="cg-camera-stage">
             <div class="cg-cam-world">
-                @if ($school1Anim)
-                    <div class="cg-cam-layer cg-cam-layer--outer">
-                        <picture>
-                            <source srcset="{{ $school1Static }}" media="(prefers-reduced-motion: reduce)">
-                            <img src="{{ $school1Anim }}"
-                                 data-anim-src="{{ $school1Anim }}"
-                                 data-static-src="{{ $school1Static }}"
-                                 alt="Tampilan depan gerbang SMK Muhammadiyah 4 Boyolali"
-                                 class="cg-hero-bg cg-cam-img-outer"
-                                 width="1280" height="720"
-                                 fetchpriority="high">
-                        </picture>
-                    </div>
-                    @if ($school2Anim)
-                        <div class="cg-cam-layer cg-cam-layer--inner" aria-hidden="true">
-                            <picture>
-                                <source srcset="{{ $school2Static }}" media="(prefers-reduced-motion: reduce)">
-                                <img src="{{ $school2Anim }}"
-                                     data-anim-src="{{ $school2Anim }}"
-                                     data-static-src="{{ $school2Static }}"
-                                     alt=""
-                                     class="cg-hero-bg cg-cam-img-inner"
-                                     width="1280" height="720">
-                            </picture>
-                        </div>
-                    @endif
+                @if ($heroVideo)
+                    <video id="cg-hero-video"
+                           class="cg-hero-video"
+                           src="{{ $heroVideo }}"
+                           muted
+                           playsinline
+                           preload="auto"
+                           aria-hidden="true"></video>
                 @else
                     <div class="cg-aerial-fallback" aria-hidden="true"></div>
                 @endif
@@ -896,20 +791,10 @@
             <div class="cg-cam-cue-wrap">
                 <div class="cg-wrap">
                     <div class="cg-cam-bar">
-                        <a href="#fitur-utama" class="cg-cam-cue">
-                            <i class="fas fa-arrow-down" aria-hidden="true"></i>
+                        <a href="#fitur-utama" class="cg-cam-cue" id="cg-cam-cue">
+                            <span id="cg-cam-cue-icon" aria-hidden="true">&darr;</span>
                             <span id="cg-cam-cue-label">Gulir untuk masuk ke gerbang</span>
                         </a>
-                        @if ($hasAnimatedGate)
-                            <button type="button"
-                                    class="cg-cam-pause"
-                                    id="cg-hero-pause"
-                                    aria-pressed="false"
-                                    aria-label="Jeda animasi gerbang sekolah">
-                                <i class="fas fa-pause" aria-hidden="true"></i>
-                                <span data-pause-label>Jeda animasi</span>
-                            </button>
-                        @endif
                     </div>
                 </div>
             </div>
@@ -951,7 +836,7 @@
                     <img src="{{ $aboutPhoto }}"
                          alt="Ilustrasi pintu masuk ruang kelas dengan buku catatan mengajar di meja"
                          width="1248" height="832"
-                         @if(!$school1Anim) fetchpriority="high" @endif>
+                         @if(!$heroVideo) fetchpriority="high" @endif>
                 </div>
                 <div class="cg-about-copy">
                     <p class="cg-section-kicker">Di Dalam Ruang Kelas</p>
@@ -1036,136 +921,132 @@
 <script>
     (function () {
         var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var pauseBtn = document.getElementById('cg-hero-pause');
-        var outerImg = document.querySelector('.cg-cam-img-outer');
-        var innerImg = document.querySelector('.cg-cam-img-inner');
-        var isPaused = reducedMotion;
+        var root = document.documentElement;
+        var track = document.getElementById('beranda');
+        var video = document.getElementById('cg-hero-video');
+        var cueBadge = document.getElementById('cg-cam-cue');
+        var cueIcon = document.getElementById('cg-cam-cue-icon');
+        var cueLabel = document.getElementById('cg-cam-cue-label');
 
-        function freezeImageFrame(img) {
-            var staticSrc = img.getAttribute('data-static-src');
-            var animSrc = img.getAttribute('data-anim-src');
-            if (staticSrc && staticSrc !== animSrc) {
-                img.setAttribute('src', staticSrc);
-                return;
-            }
-            if (img.dataset.frozenSrc) {
-                img.setAttribute('src', img.dataset.frozenSrc);
-                return;
-            }
-            var capture = function () {
+        // Pastikan frame awal video langsung tampil penuh saat halaman dibuka
+        function showInitialFrame() {
+            if (!video) return;
+            video.pause();
+            if (video.readyState >= 1 && isFinite(video.duration) && video.duration > 0) {
                 try {
-                    var canvas = document.createElement('canvas');
-                    canvas.width = img.naturalWidth || 400;
-                    canvas.height = img.naturalHeight || 225;
-                    var ctx = canvas.getContext('2d');
-                    if (ctx) {
-                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                        var frozen = canvas.toDataURL('image/jpeg', 0.9);
-                        img.dataset.frozenSrc = frozen;
-                        img.setAttribute('src', frozen);
-                    }
+                    video.currentTime = 0.001;
                 } catch (e) {}
-            };
-            if (img.complete && img.naturalWidth > 0) {
-                capture();
+            }
+        }
+
+        if (video) {
+            video.pause();
+            if (video.readyState >= 1) {
+                showInitialFrame();
             } else {
-                img.addEventListener('load', capture, { once: true });
+                video.addEventListener('loadedmetadata', showInitialFrame, { once: true });
+                video.addEventListener('loadeddata', showInitialFrame, { once: true });
+                video.load();
             }
         }
 
-        function applyMediaMode(paused) {
-            isPaused = paused;
-            [outerImg, innerImg].forEach(function (img) {
-                if (!img) return;
-                if (paused) {
-                    freezeImageFrame(img);
-                } else {
-                    var animSrc = img.getAttribute('data-anim-src');
-                    if (animSrc) {
-                        img.setAttribute('src', animSrc);
-                    }
-                }
-            });
-            if (pauseBtn) {
-                pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
-                pauseBtn.setAttribute('aria-label', paused ? 'Putar animasi gerbang sekolah' : 'Jeda animasi gerbang sekolah');
-                var label = pauseBtn.querySelector('[data-pause-label]');
-                var icon = pauseBtn.querySelector('i');
-                if (label) label.textContent = paused ? 'Putar animasi' : 'Jeda animasi';
-                if (icon) icon.className = paused ? 'fas fa-play' : 'fas fa-pause';
-            }
-        }
-
-        if (pauseBtn) {
-            if (reducedMotion) {
-                applyMediaMode(true);
-            }
-            pauseBtn.addEventListener('click', function () {
-                applyMediaMode(!isPaused);
-            });
-        }
-
-        if (reducedMotion) {
+        if (reducedMotion || !track) {
             return;
         }
 
-        var root = document.documentElement;
-        var track = document.getElementById('beranda');
-        if (!track) return;
+        root.classList.add('has-cam-motion');
 
-        root.classList.add('has-cam-motion', 'cam-entering');
+        var stage = track.querySelector('.cg-camera-stage');
+        var targetProgress = 0;
+        var currentProgress = 0;
+        var rafId = null;
+        var initialized = false;
+        var LERP = 0.12;
 
-        // Lepas kelas animasi turun awal setelah selesai agar scroll masuk gerbang mengambil alih mulus
-        window.setTimeout(function () {
-            root.classList.remove('cam-entering');
-        }, 1500);
-
-        var cueLabel = document.getElementById('cg-cam-cue-label');
-        var gateEntered = false;
-        var ticking = false;
-
-        function updateCamera() {
-            ticking = false;
+        function computeScrollProgress() {
             var rect = track.getBoundingClientRect();
-            var stage = track.querySelector('.cg-camera-stage');
             var stageH = stage ? stage.offsetHeight : window.innerHeight;
             var travel = Math.max(1, track.offsetHeight - stageH);
             var scrolled = Math.min(Math.max(0, -rect.top), travel);
-            var p = scrolled / travel;
+            return scrolled / travel;
+        }
 
-            // Crossfade halus: 0..0.18 murni Sekolah 1 -> 0.18..0.54 transisi masuk -> >=0.54 murni Sekolah 2 masuk gerbang
-            var outerO = 1 - Math.min(1, Math.max(0, (p - 0.18) / 0.36));
-            var innerO = Math.min(1, Math.max(0, (p - 0.14) / 0.34));
-
-            track.style.setProperty('--cam-p', p.toFixed(4));
-            track.style.setProperty('--cam-outer-o', outerO.toFixed(4));
-            track.style.setProperty('--cam-inner-o', innerO.toFixed(4));
-
-            if (cueLabel) {
-                cueLabel.textContent = p > 0.32 ? 'Masuk melewati gerbang sekolah' : 'Gulir untuk masuk ke gerbang';
-            }
-
-            // Mulai ulang GIF gerbang (sekolah-2.gif) tepat saat pengguna baru masuk ke fase gerbang
-            if (p >= 0.22 && !gateEntered && !isPaused && innerImg) {
-                gateEntered = true;
-                var animSrc = innerImg.getAttribute('data-anim-src');
-                if (animSrc && animSrc.toLowerCase().indexOf('.gif') !== -1) {
-                    innerImg.setAttribute('src', animSrc + '?play=' + Date.now());
-                }
-            } else if (p < 0.08 && gateEntered) {
-                gateEntered = false;
+        function updateBadge(p) {
+            if (!cueLabel || !cueIcon || !cueBadge) return;
+            if (p >= 0.85) {
+                cueIcon.textContent = '\u2713';
+                cueLabel.textContent = 'Memasuki area ruang kelas';
+                cueBadge.classList.add('is-arrived');
+            } else if (p >= 0.25) {
+                cueIcon.textContent = '\u2193';
+                cueLabel.textContent = 'Masuk melewati gerbang sekolah';
+                cueBadge.classList.remove('is-arrived');
+            } else {
+                cueIcon.textContent = '\u2193';
+                cueLabel.textContent = 'Gulir untuk masuk ke gerbang';
+                cueBadge.classList.remove('is-arrived');
             }
         }
 
-        window.addEventListener('scroll', function () {
-            if (!ticking) {
-                ticking = true;
-                window.requestAnimationFrame(updateCamera);
-            }
-        }, { passive: true });
+        function tick() {
+            rafId = null;
 
-        window.addEventListener('resize', updateCamera, { passive: true });
-        updateCamera();
+            if (!initialized) {
+                currentProgress = targetProgress;
+                initialized = true;
+            } else {
+                currentProgress += (targetProgress - currentProgress) * LERP;
+                if (Math.abs(targetProgress - currentProgress) < 0.0005) {
+                    currentProgress = targetProgress;
+                }
+            }
+
+            track.style.setProperty('--cam-p', currentProgress.toFixed(4));
+            updateBadge(currentProgress);
+
+            var needsMoreFrames = Math.abs(targetProgress - currentProgress) >= 0.0005;
+
+            if (video && video.readyState >= 1 && isFinite(video.duration) && video.duration > 0) {
+                var maxTime = Math.max(0, video.duration - 0.04);
+                var targetTime = Math.min(maxTime, Math.max(0.001, currentProgress * maxTime));
+                var diff = Math.abs(video.currentTime - targetTime);
+
+                if (diff > 0.012) {
+                    if (!video.seeking) {
+                        try {
+                            video.currentTime = targetTime;
+                        } catch (e) {}
+                    }
+                    needsMoreFrames = true;
+                }
+            }
+
+            if (needsMoreFrames) {
+                rafId = window.requestAnimationFrame(tick);
+            }
+        }
+
+        function requestTick() {
+            targetProgress = computeScrollProgress();
+            if (rafId === null) {
+                rafId = window.requestAnimationFrame(tick);
+            }
+        }
+
+        window.addEventListener('scroll', requestTick, { passive: true });
+        window.addEventListener('resize', requestTick, { passive: true });
+
+        if (video) {
+            video.addEventListener('loadedmetadata', requestTick);
+            video.addEventListener('canplay', requestTick);
+            video.addEventListener('seeked', function () {
+                if (rafId === null && Math.abs(targetProgress - currentProgress) >= 0.0005) {
+                    rafId = window.requestAnimationFrame(tick);
+                }
+            });
+        }
+
+        requestTick();
 
         // Transisi kedalaman satu kali untuk seksi ruang dalam
         var reveals = document.querySelectorAll('.cg-depth-reveal');

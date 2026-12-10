@@ -4,13 +4,13 @@ Panduan Ganti Foto / GIF Sekolah - Catatan Guru
 Taruh file foto atau GIF di folder ini (`public/img/sekolah/`) dengan nama berikut.
 Aplikasi akan mendeteksi format .gif, .webp, .jpg, .jpeg, atau .png secara otomatis tanpa perlu mengubah kode:
 
-1. Media Tampilan Awal Sekolah (Gerbang Luar):
-   - public/img/sekolah/sekolah-1.gif (atau .jpg / .png / .webp)
-   (Jika tombol jeda animasi ditekan, aplikasi otomatis membekukan frame GIF atau memakai sekolah-1.jpg bila tersedia)
+1. Video Hero Beranda (Scroll-Driven Scrubbing):
+   - public/img/sekolah/sekolah4.mp4
+   (Digunakan pada Hero Section beranda dengan gerakan video dikendalikan penuh oleh scroll pengguna)
 
-2. Media Masuk Gerbang Sekolah (Saat Beranda Di-scroll & Dashboard Guru):
-   - public/img/sekolah/sekolah-2.gif (atau .jpg / .png / .webp)
-   (Jika tombol jeda animasi ditekan, aplikasi otomatis membekukan frame GIF atau memakai sekolah-2.jpg bila tersedia)
+2. Media Banner Login & Dashboard Admin / Guru:
+   - public/img/sekolah/sekolah-1.gif (atau .jpg / .png / .webp) untuk Login dan Dashboard Admin
+   - public/img/sekolah/sekolah-2.gif (atau .jpg / .png / .webp) untuk Dashboard Guru
 
 3. Foto Bagian Tentang Sekolah (Ruang Kelas):
    public/img/sekolah/tentang-sekolah.jpg
