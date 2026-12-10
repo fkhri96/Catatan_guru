@@ -587,7 +587,10 @@ textarea:disabled,
     display: block;
     width: 24px;
     height: 24px;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
+    object-position: center;
+    max-width: none;
     border: 1px solid var(--cg-border);
     border-radius: var(--cg-radius-none);
     flex: none;
@@ -597,7 +600,10 @@ textarea:disabled,
     display: block;
     width: 44px;
     height: 44px;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
+    object-position: center;
+    max-width: none;
     border: 1px solid var(--cg-border);
     border-radius: var(--cg-radius-none);
     flex: none;
@@ -607,7 +613,10 @@ textarea:disabled,
     display: block;
     width: 88px;
     height: 88px;
+    aspect-ratio: 1 / 1;
     object-fit: cover;
+    object-position: center;
+    max-width: none;
     border: 1px solid var(--cg-border);
     border-radius: var(--cg-radius-none);
     flex: none;
@@ -617,6 +626,67 @@ textarea:disabled,
     width: 88px;
     height: 88px;
     font-size: 28px;
+}
+
+/* Editor Pemotong Foto Profil 1:1 (Anti Gepeng) */
+.cg-crop-panel {
+    margin-bottom: 16px;
+    padding: 12px;
+    background-color: var(--cg-surface);
+    border: 1px solid var(--cg-border);
+    border-radius: var(--cg-radius-none);
+}
+
+.cg-crop-stage {
+    position: relative;
+    width: 100%;
+    max-width: 240px;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto 12px;
+    overflow: hidden;
+    background-color: var(--cg-header-bg);
+    border: 1px solid var(--cg-border);
+    touch-action: none;
+    user-select: none;
+}
+
+.cg-crop-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+}
+
+.cg-crop-canvas.is-dragging {
+    cursor: grabbing;
+}
+
+.cg-crop-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(to right, transparent 33.33%, rgba(255, 255, 255, 0.28) 33.33%, rgba(255, 255, 255, 0.28) calc(33.33% + 1px), transparent calc(33.33% + 1px), transparent 66.66%, rgba(255, 255, 255, 0.28) 66.66%, rgba(255, 255, 255, 0.28) calc(66.66% + 1px), transparent calc(66.66% + 1px)),
+        linear-gradient(to bottom, transparent 33.33%, rgba(255, 255, 255, 0.28) 33.33%, rgba(255, 255, 255, 0.28) calc(33.33% + 1px), transparent calc(33.33% + 1px), transparent 66.66%, rgba(255, 255, 255, 0.28) 66.66%, rgba(255, 255, 255, 0.28) calc(66.66% + 1px), transparent calc(66.66% + 1px));
+}
+
+.cg-crop-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cg-crop-zoom-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.cg-crop-range {
+    flex: 1 1 auto;
+    min-width: 0;
+    accent-color: var(--cg-primary);
+    cursor: pointer;
 }
 
 .cg-content {
