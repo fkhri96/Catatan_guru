@@ -1,6 +1,6 @@
 @php
-    $findSchoolAsset = function (string $baseName): ?string {
-        foreach (['jpg', 'jpeg', 'png', 'webp'] as $ext) {
+    $findSchoolAsset = function (string $baseName, array $exts = ['gif', 'webp', 'jpg', 'jpeg', 'png']): ?string {
+        foreach ($exts as $ext) {
             $rel = "img/sekolah/{$baseName}.{$ext}";
             if (file_exists(public_path($rel))) {
                 return asset($rel);
@@ -9,9 +9,17 @@
         return null;
     };
 
-    $heroPhoto = $findSchoolAsset('hero-sekolah');
-    $aboutPhoto = $findSchoolAsset('tentang-sekolah') ?? asset('enno/assets/img/apaaja.png');
-    $schoolLogo = $findSchoolAsset('logo-sekolah') ?? asset('img/download-removebg-preview.png');
+    $school1Anim   = $findSchoolAsset('sekolah-1', ['gif', 'webp', 'jpg', 'jpeg', 'png']) ?? $findSchoolAsset('hero-sekolah');
+    $school1Static = $findSchoolAsset('sekolah-1', ['jpg', 'jpeg', 'png', 'webp', 'gif']) ?? $school1Anim;
+
+    $school2Anim   = $findSchoolAsset('sekolah-2', ['gif', 'webp', 'jpg', 'jpeg', 'png']) ?? $school1Anim;
+    $school2Static = $findSchoolAsset('sekolah-2', ['jpg', 'jpeg', 'png', 'webp', 'gif']) ?? $school2Anim;
+
+    $hasAnimatedGate = ($school1Anim && str_ends_with(strtolower($school1Anim), '.gif'))
+        || ($school2Anim && str_ends_with(strtolower($school2Anim), '.gif'));
+
+    $aboutPhoto = $findSchoolAsset('tentang-sekolah', ['jpg', 'jpeg', 'png', 'webp', 'gif']) ?? asset('enno/assets/img/apaaja.png');
+    $schoolLogo = $findSchoolAsset('logo-sekolah', ['png', 'webp', 'jpg', 'jpeg']) ?? asset('img/download-removebg-preview.png');
 @endphp
 <!DOCTYPE html>
 <html lang="id">
@@ -184,6 +192,8 @@
 
         .cg-camera-track {
             --cam-p: 0;
+            --cam-outer-o: 1;
+            --cam-inner-o: 0;
             position: relative;
             background-color: #0F172A;
         }
@@ -204,7 +214,33 @@
             position: absolute;
             inset: 0;
             z-index: 0;
-            transform-origin: 50% 43%;
+            transform-origin: 50% 52%;
+        }
+
+        .cg-cam-layer {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .cg-cam-layer picture {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .cg-cam-layer--outer {
+            z-index: 1;
+            opacity: var(--cam-outer-o);
+            transform-origin: 48% 58%;
+        }
+
+        .cg-cam-layer--inner {
+            z-index: 2;
+            opacity: var(--cam-inner-o);
+            transform-origin: 48% 56%;
+            pointer-events: none;
         }
 
         .cg-hero-bg {
@@ -212,10 +248,11 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: 50% 43%;
+            object-position: 50% 52%;
+            filter: contrast(1.04) saturate(1.03);
         }
 
-        /* Cadangan visual arsitektural halaman sekolah dari atas bila file foto dihapus */
+        /* Cadangan visual arsitektural halaman sekolah bila file media tidak ada */
         .cg-aerial-fallback {
             width: 100%;
             height: 100%;
@@ -225,21 +262,21 @@
                 radial-gradient(ellipse at 65% 42%, rgba(9, 105, 218, 0.28) 0%, rgba(15, 23, 42, 0) 62%);
         }
 
-        /* Scrim terkalibrasi: kontras teks putih >= 8.36:1 bahkan di atas langit putih */
+        /* Scrim terkalibrasi: kontras teks putih >= 8.36:1 bahkan di atas fasad terang */
         .cg-hero-scrim {
             position: absolute;
             inset: 0;
-            z-index: 1;
+            z-index: 3;
             background:
-                linear-gradient(180deg, rgba(15, 23, 42, 0.62) 0%, rgba(15, 23, 42, 0.28) 38%, rgba(15, 23, 42, 0.84) 100%),
-                linear-gradient(100deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.78) 52%, rgba(15, 23, 42, 0.50) 100%);
+                linear-gradient(180deg, rgba(15, 23, 42, 0.58) 0%, rgba(15, 23, 42, 0.22) 38%, rgba(15, 23, 42, 0.82) 100%),
+                linear-gradient(100deg, rgba(15, 23, 42, 0.90) 0%, rgba(15, 23, 42, 0.78) 48%, rgba(15, 23, 42, 0.34) 100%);
         }
 
         /* Bingkai bidik arsitektural tipis sebagai penanda perspektif kamera */
         .cg-cam-frame {
             position: absolute;
             inset: 20px;
-            z-index: 2;
+            z-index: 4;
             pointer-events: none;
             border: 1px solid rgba(203, 213, 225, 0.18);
         }
@@ -268,8 +305,8 @@
 
         .cg-hero-inner {
             position: relative;
-            z-index: 3;
-            padding: 56px 0 88px;
+            z-index: 5;
+            padding: 56px 0 96px;
             width: 100%;
         }
 
@@ -332,43 +369,54 @@
             text-decoration: none;
         }
 
-        /* Penanda arah masuk di bagian bawah frame kamera */
+        /* Penanda arah masuk dan tombol jeda animasi di bagian bawah frame kamera */
         .cg-cam-cue-wrap {
             position: absolute;
             left: 0;
             right: 0;
             bottom: 52px;
-            z-index: 3;
+            z-index: 5;
             pointer-events: none;
         }
 
-        .cg-cam-cue {
+        .cg-cam-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px 12px;
+        }
+
+        .cg-cam-cue,
+        .cg-cam-pause {
             pointer-events: auto;
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            min-height: 36px;
+            min-height: 40px;
             padding: 6px 12px;
-            background-color: rgba(15, 23, 42, 0.78);
-            border: 1px solid rgba(203, 213, 225, 0.35);
+            background-color: rgba(15, 23, 42, 0.84);
+            border: 1px solid rgba(203, 213, 225, 0.42);
             border-radius: var(--cg-radius-xs);
-            color: #E2E8F0;
+            color: #F8FAFC;
+            font-family: var(--cg-font-sans);
             font-size: 12px;
             font-weight: 500;
             text-decoration: none;
         }
 
-        .cg-cam-cue:hover {
+        .cg-cam-cue:hover,
+        .cg-cam-pause:hover {
             background-color: #1E293B;
             color: #FFFFFF;
             border-color: #FFFFFF;
             text-decoration: none;
         }
 
-        /* Koreografi 3D aktif hanya bila pengguna mengizinkan gerakan */
+        /* Koreografi kamera 2-tahap (Sekolah 1 -> scroll masuk gerbang Sekolah 2) */
         @media (prefers-reduced-motion: no-preference) {
             html.has-cam-motion .cg-camera-track {
-                height: 136dvh;
+                height: 152dvh;
             }
 
             html.has-cam-motion .cg-camera-stage {
@@ -379,27 +427,36 @@
                 perspective: 1400px;
             }
 
-            /* Fase 1 (Saat halaman dibuka): kamera turun dari posisi udara tinggi */
-            html.has-cam-motion .cg-cam-world {
-                will-change: transform;
+            /* Tahap 1: Tampilan luar sekolah (sekolah-1.gif) turun lalu dolly menuju gerbang */
+            html.has-cam-motion .cg-cam-layer--outer {
+                will-change: transform, opacity;
                 transform:
-                    translate3d(0, calc(var(--cam-p) * 2.5%), 0)
-                    scale(calc(1.06 + var(--cam-p) * 0.36))
-                    rotateX(calc(2.5deg - var(--cam-p) * 2.5deg));
+                    translate3d(0, calc(var(--cam-p) * 1.5%), 0)
+                    scale(calc(1.03 + var(--cam-p) * 0.42))
+                    rotateX(calc(2deg - var(--cam-p) * 2deg));
+                transition: transform 0.08s linear;
+            }
+
+            /* Tahap 2: Saat di-scroll masuk melewati gerbang (sekolah-2.gif) */
+            html.has-cam-motion .cg-cam-layer--inner {
+                will-change: transform, opacity;
+                transform:
+                    translate3d(0, calc((1 - var(--cam-p)) * 1.5%), 0)
+                    scale(calc(0.96 + var(--cam-p) * 0.38));
                 transition: transform 0.08s linear;
             }
 
             html.has-cam-motion.cam-entering .cg-cam-world {
-                animation: cgAerialDescent 1.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+                animation: cgAerialDescent 1.45s cubic-bezier(0.16, 1, 0.3, 1) both;
             }
 
             @keyframes cgAerialDescent {
                 0% {
-                    transform: translate3d(0, -9%, 0) scale(1.30) rotateX(10deg);
-                    filter: brightness(1.08);
+                    transform: translate3d(0, -6%, 0) scale(1.18) rotateX(6deg);
+                    filter: brightness(1.06);
                 }
                 100% {
-                    transform: translate3d(0, 0%, 0) scale(1.06) rotateX(2.5deg);
+                    transform: translate3d(0, 0%, 0) scale(1) rotateX(0deg);
                     filter: brightness(1);
                 }
             }
@@ -407,17 +464,17 @@
             html.has-cam-motion .cg-cam-frame {
                 will-change: transform, opacity;
                 transform: scale(calc(1 + var(--cam-p) * 0.14));
-                opacity: calc(1 - var(--cam-p) * 0.9);
+                opacity: calc(1 - var(--cam-p) * 0.85);
             }
 
             html.has-cam-motion.cam-entering .cg-cam-frame {
-                animation: cgFrameSettle 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+                animation: cgFrameSettle 1.25s cubic-bezier(0.16, 1, 0.3, 1) both;
             }
 
             @keyframes cgFrameSettle {
                 0% {
                     opacity: 0;
-                    transform: scale(1.08);
+                    transform: scale(1.06);
                 }
                 100% {
                     opacity: 1;
@@ -428,19 +485,19 @@
             html.has-cam-motion .cg-hero-copy-plane {
                 will-change: transform, opacity;
                 transform:
-                    translate3d(0, calc(var(--cam-p) * -42px), 0)
-                    scale(calc(1 + var(--cam-p) * 0.04));
-                opacity: calc(1 - var(--cam-p) * 0.88);
+                    translate3d(0, calc(var(--cam-p) * -36px), 0)
+                    scale(calc(1 + var(--cam-p) * 0.03));
+                opacity: calc(1 - var(--cam-p) * 0.82);
             }
 
             html.has-cam-motion.cam-entering .cg-hero-copy-plane {
-                animation: cgCopyArrive 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+                animation: cgCopyArrive 1.0s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
             }
 
             @keyframes cgCopyArrive {
                 0% {
                     opacity: 0;
-                    transform: translate3d(0, 26px, 0) scale(0.97);
+                    transform: translate3d(0, 22px, 0) scale(0.98);
                 }
                 100% {
                     opacity: 1;
@@ -449,8 +506,8 @@
             }
 
             html.has-cam-motion .cg-cam-cue-wrap {
-                opacity: calc(1 - min(1, var(--cam-p) * 2.8));
-                transform: translate3d(0, calc(var(--cam-p) * 12px), 0);
+                opacity: calc(1 - min(1, var(--cam-p) * 1.4));
+                transform: translate3d(0, calc(var(--cam-p) * 10px), 0);
             }
 
             /* Transisi masuk ke ruang dalam saat seksi berikutnya muncul */
@@ -708,7 +765,7 @@
 
             @media (prefers-reduced-motion: no-preference) {
                 html.has-cam-motion .cg-camera-track {
-                    height: 152dvh;
+                    height: 176dvh;
                 }
             }
 
@@ -786,12 +843,32 @@
     <section class="cg-camera-track" id="beranda" aria-label="Pengantar Catatan Guru">
         <div class="cg-camera-stage">
             <div class="cg-cam-world">
-                @if ($heroPhoto)
-                    <img src="{{ $heroPhoto }}"
-                         alt="Ilustrasi sudut pandang udara halaman sekolah menuju pintu masuk utama"
-                         class="cg-hero-bg"
-                         width="1344" height="756"
-                         fetchpriority="high">
+                @if ($school1Anim)
+                    <div class="cg-cam-layer cg-cam-layer--outer">
+                        <picture>
+                            <source srcset="{{ $school1Static }}" media="(prefers-reduced-motion: reduce)">
+                            <img src="{{ $school1Anim }}"
+                                 data-anim-src="{{ $school1Anim }}"
+                                 data-static-src="{{ $school1Static }}"
+                                 alt="Tampilan depan gerbang SMK Muhammadiyah 4 Boyolali"
+                                 class="cg-hero-bg cg-cam-img-outer"
+                                 width="1280" height="720"
+                                 fetchpriority="high">
+                        </picture>
+                    </div>
+                    @if ($school2Anim)
+                        <div class="cg-cam-layer cg-cam-layer--inner" aria-hidden="true">
+                            <picture>
+                                <source srcset="{{ $school2Static }}" media="(prefers-reduced-motion: reduce)">
+                                <img src="{{ $school2Anim }}"
+                                     data-anim-src="{{ $school2Anim }}"
+                                     data-static-src="{{ $school2Static }}"
+                                     alt=""
+                                     class="cg-hero-bg cg-cam-img-inner"
+                                     width="1280" height="720">
+                            </picture>
+                        </div>
+                    @endif
                 @else
                     <div class="cg-aerial-fallback" aria-hidden="true"></div>
                 @endif
@@ -818,10 +895,22 @@
 
             <div class="cg-cam-cue-wrap">
                 <div class="cg-wrap">
-                    <a href="#fitur-utama" class="cg-cam-cue">
-                        <i class="fas fa-arrow-down" aria-hidden="true"></i>
-                        <span>Gulir untuk masuk ke dalam</span>
-                    </a>
+                    <div class="cg-cam-bar">
+                        <a href="#fitur-utama" class="cg-cam-cue">
+                            <i class="fas fa-arrow-down" aria-hidden="true"></i>
+                            <span id="cg-cam-cue-label">Gulir untuk masuk ke gerbang</span>
+                        </a>
+                        @if ($hasAnimatedGate)
+                            <button type="button"
+                                    class="cg-cam-pause"
+                                    id="cg-hero-pause"
+                                    aria-pressed="false"
+                                    aria-label="Jeda animasi gerbang sekolah">
+                                <i class="fas fa-pause" aria-hidden="true"></i>
+                                <span data-pause-label>Jeda animasi</span>
+                            </button>
+                        @endif
+                    </div>
                 </div>
             </div>
         </div>
@@ -862,7 +951,7 @@
                     <img src="{{ $aboutPhoto }}"
                          alt="Ilustrasi pintu masuk ruang kelas dengan buku catatan mengajar di meja"
                          width="1248" height="832"
-                         @if(!$heroPhoto) fetchpriority="high" @endif>
+                         @if(!$school1Anim) fetchpriority="high" @endif>
                 </div>
                 <div class="cg-about-copy">
                     <p class="cg-section-kicker">Di Dalam Ruang Kelas</p>
@@ -946,7 +1035,77 @@
 
 <script>
     (function () {
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var pauseBtn = document.getElementById('cg-hero-pause');
+        var outerImg = document.querySelector('.cg-cam-img-outer');
+        var innerImg = document.querySelector('.cg-cam-img-inner');
+        var isPaused = reducedMotion;
+
+        function freezeImageFrame(img) {
+            var staticSrc = img.getAttribute('data-static-src');
+            var animSrc = img.getAttribute('data-anim-src');
+            if (staticSrc && staticSrc !== animSrc) {
+                img.setAttribute('src', staticSrc);
+                return;
+            }
+            if (img.dataset.frozenSrc) {
+                img.setAttribute('src', img.dataset.frozenSrc);
+                return;
+            }
+            var capture = function () {
+                try {
+                    var canvas = document.createElement('canvas');
+                    canvas.width = img.naturalWidth || 400;
+                    canvas.height = img.naturalHeight || 225;
+                    var ctx = canvas.getContext('2d');
+                    if (ctx) {
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        var frozen = canvas.toDataURL('image/jpeg', 0.9);
+                        img.dataset.frozenSrc = frozen;
+                        img.setAttribute('src', frozen);
+                    }
+                } catch (e) {}
+            };
+            if (img.complete && img.naturalWidth > 0) {
+                capture();
+            } else {
+                img.addEventListener('load', capture, { once: true });
+            }
+        }
+
+        function applyMediaMode(paused) {
+            isPaused = paused;
+            [outerImg, innerImg].forEach(function (img) {
+                if (!img) return;
+                if (paused) {
+                    freezeImageFrame(img);
+                } else {
+                    var animSrc = img.getAttribute('data-anim-src');
+                    if (animSrc) {
+                        img.setAttribute('src', animSrc);
+                    }
+                }
+            });
+            if (pauseBtn) {
+                pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+                pauseBtn.setAttribute('aria-label', paused ? 'Putar animasi gerbang sekolah' : 'Jeda animasi gerbang sekolah');
+                var label = pauseBtn.querySelector('[data-pause-label]');
+                var icon = pauseBtn.querySelector('i');
+                if (label) label.textContent = paused ? 'Putar animasi' : 'Jeda animasi';
+                if (icon) icon.className = paused ? 'fas fa-play' : 'fas fa-pause';
+            }
+        }
+
+        if (pauseBtn) {
+            if (reducedMotion) {
+                applyMediaMode(true);
+            }
+            pauseBtn.addEventListener('click', function () {
+                applyMediaMode(!isPaused);
+            });
+        }
+
+        if (reducedMotion) {
             return;
         }
 
@@ -956,11 +1115,13 @@
 
         root.classList.add('has-cam-motion', 'cam-entering');
 
-        // Lepas kelas animasi turun awal setelah selesai agar scroll-dolly mengambil alih mulus
+        // Lepas kelas animasi turun awal setelah selesai agar scroll masuk gerbang mengambil alih mulus
         window.setTimeout(function () {
             root.classList.remove('cam-entering');
-        }, 1700);
+        }, 1500);
 
+        var cueLabel = document.getElementById('cg-cam-cue-label');
+        var gateEntered = false;
         var ticking = false;
 
         function updateCamera() {
@@ -970,8 +1131,30 @@
             var stageH = stage ? stage.offsetHeight : window.innerHeight;
             var travel = Math.max(1, track.offsetHeight - stageH);
             var scrolled = Math.min(Math.max(0, -rect.top), travel);
-            var progress = scrolled / travel;
-            track.style.setProperty('--cam-p', progress.toFixed(4));
+            var p = scrolled / travel;
+
+            // Crossfade halus: 0..0.18 murni Sekolah 1 -> 0.18..0.54 transisi masuk -> >=0.54 murni Sekolah 2 masuk gerbang
+            var outerO = 1 - Math.min(1, Math.max(0, (p - 0.18) / 0.36));
+            var innerO = Math.min(1, Math.max(0, (p - 0.14) / 0.34));
+
+            track.style.setProperty('--cam-p', p.toFixed(4));
+            track.style.setProperty('--cam-outer-o', outerO.toFixed(4));
+            track.style.setProperty('--cam-inner-o', innerO.toFixed(4));
+
+            if (cueLabel) {
+                cueLabel.textContent = p > 0.32 ? 'Masuk melewati gerbang sekolah' : 'Gulir untuk masuk ke gerbang';
+            }
+
+            // Mulai ulang GIF gerbang (sekolah-2.gif) tepat saat pengguna baru masuk ke fase gerbang
+            if (p >= 0.22 && !gateEntered && !isPaused && innerImg) {
+                gateEntered = true;
+                var animSrc = innerImg.getAttribute('data-anim-src');
+                if (animSrc && animSrc.toLowerCase().indexOf('.gif') !== -1) {
+                    innerImg.setAttribute('src', animSrc + '?play=' + Date.now());
+                }
+            } else if (p < 0.08 && gateEntered) {
+                gateEntered = false;
+            }
         }
 
         window.addEventListener('scroll', function () {

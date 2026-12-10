@@ -1,19 +1,23 @@
-Panduan Ganti Foto Sekolah - Catatan Guru
-=========================================
+Panduan Ganti Foto / GIF Sekolah - Catatan Guru
+===============================================
 
-Taruh file foto di folder ini (`public/img/sekolah/`) dengan nama berikut.
-Halaman beranda akan mendeteksi format .jpg, .jpeg, .png, atau .webp secara otomatis tanpa perlu mengubah kode:
+Taruh file foto atau GIF di folder ini (`public/img/sekolah/`) dengan nama berikut.
+Aplikasi akan mendeteksi format .gif, .webp, .jpg, .jpeg, atau .png secara otomatis tanpa perlu mengubah kode:
 
-1. Foto Banner Utama (Hero Gedung Sekolah):
-   public/img/sekolah/hero-sekolah.jpg
-   (Rekomendasi rasio melebar 16:9, minimal 1440 x 700 px)
+1. Media Tampilan Awal Sekolah (Gerbang Luar):
+   - public/img/sekolah/sekolah-1.gif (atau .jpg / .png / .webp)
+   (Jika tombol jeda animasi ditekan, aplikasi otomatis membekukan frame GIF atau memakai sekolah-1.jpg bila tersedia)
 
-2. Foto Bagian Tentang Sekolah:
+2. Media Masuk Gerbang Sekolah (Saat Beranda Di-scroll & Dashboard Guru):
+   - public/img/sekolah/sekolah-2.gif (atau .jpg / .png / .webp)
+   (Jika tombol jeda animasi ditekan, aplikasi otomatis membekukan frame GIF atau memakai sekolah-2.jpg bila tersedia)
+
+3. Foto Bagian Tentang Sekolah (Ruang Kelas):
    public/img/sekolah/tentang-sekolah.jpg
    (Rekomendasi rasio 3:2 atau 4:3, minimal 900 x 600 px)
 
-3. Logo Sekolah (opsional, menggantikan logo bawaan):
+4. Logo Sekolah (opsional, menggantikan logo bawaan):
    public/img/sekolah/logo-sekolah.png
    (Rekomendasi persegi transparan, misal 256 x 256 px)
 
-Jika file belum ditaruh, halaman beranda otomatis memakai tampilan cadangan bawaan.
+Jika file belum tersedia, halaman otomatis memakai tampilan cadangan bawaan.

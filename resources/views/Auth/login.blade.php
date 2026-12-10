@@ -1,3 +1,17 @@
+@php
+    $findSchoolAsset = function (string $baseName, array $exts): ?string {
+        foreach ($exts as $ext) {
+            $rel = "img/sekolah/{$baseName}.{$ext}";
+            if (file_exists(public_path($rel))) {
+                return asset($rel);
+            }
+        }
+        return null;
+    };
+    $loginAnim   = $findSchoolAsset('sekolah-1', ['gif', 'webp', 'jpg', 'jpeg', 'png']);
+    $loginStatic = $findSchoolAsset('sekolah-1', ['jpg', 'jpeg', 'png', 'webp', 'gif']) ?? $loginAnim;
+    $loginHasGif = $loginAnim && str_ends_with(strtolower($loginAnim), '.gif');
+@endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -27,6 +41,8 @@
         }
 
         .cg-login-brand {
+            position: relative;
+            overflow: hidden;
             display: flex;
             align-items: center;
             gap: 12px;
@@ -34,6 +50,61 @@
             background-color: var(--cg-header-bg);
             color: var(--cg-header-fg);
             border-bottom: 1px solid var(--cg-header-border);
+        }
+
+        .cg-login-backdrop {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .cg-login-backdrop picture {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .cg-login-backdrop img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 50% 54%;
+            opacity: 0.34;
+        }
+
+        .cg-login-backdrop::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.88) 100%);
+        }
+
+        .cg-login-brand > *:not(.cg-login-backdrop) {
+            position: relative;
+            z-index: 1;
+        }
+
+        .cg-login-pause {
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 36px;
+            padding: 4px 10px;
+            background-color: rgba(15, 23, 42, 0.82);
+            color: #F8FAFC;
+            border: 1px solid rgba(203, 213, 225, 0.45);
+            border-radius: var(--cg-radius-xs);
+            font-family: var(--cg-font-sans);
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .cg-login-pause:hover {
+            background-color: #1E293B;
+            color: #FFFFFF;
+            border-color: #FFFFFF;
         }
 
         .cg-login-mark {
@@ -264,6 +335,19 @@
 
 <div class="cg-login">
     <header class="cg-login-brand">
+        @if ($loginAnim)
+            <div class="cg-login-backdrop" aria-hidden="true">
+                <picture>
+                    <source srcset="{{ $loginStatic }}" media="(prefers-reduced-motion: reduce)">
+                    <img src="{{ $loginAnim }}"
+                         data-anim-src="{{ $loginAnim }}"
+                         data-static-src="{{ $loginStatic }}"
+                         alt=""
+                         id="cg-login-bg-img"
+                         width="1280" height="720">
+                </picture>
+            </div>
+        @endif
         <div class="cg-login-mark">
             <img src="{{ asset('img/download-removebg-preview.png') }}"
                  alt="Logo SMK Muhammadiyah 4 Boyolali"
@@ -273,6 +357,15 @@
         <div>
             <p class="cg-login-brand-name">Catatan Guru</p>
             <p class="cg-login-brand-sub">SMK Muhammadiyah 4 Boyolali</p>
+            @if ($loginHasGif)
+                <button type="button"
+                        class="cg-login-pause"
+                        id="cg-login-pause-btn"
+                        aria-pressed="false"
+                        aria-label="Jeda animasi latar gerbang sekolah">
+                    <span data-pause-label>Jeda animasi</span>
+                </button>
+            @endif
         </div>
     </header>
 
@@ -368,6 +461,64 @@
                 submit.textContent = 'Masuk';
             }
         });
+
+        var pauseBtn = document.getElementById('cg-login-pause-btn');
+        var bgImg = document.getElementById('cg-login-bg-img');
+        if (pauseBtn && bgImg) {
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var paused = reduced;
+
+            function freezeLoginFrame() {
+                var staticSrc = bgImg.getAttribute('data-static-src');
+                var animSrc = bgImg.getAttribute('data-anim-src');
+                if (staticSrc && staticSrc !== animSrc) {
+                    bgImg.setAttribute('src', staticSrc);
+                    return;
+                }
+                if (bgImg.dataset.frozenSrc) {
+                    bgImg.setAttribute('src', bgImg.dataset.frozenSrc);
+                    return;
+                }
+                var capture = function () {
+                    try {
+                        var canvas = document.createElement('canvas');
+                        canvas.width = bgImg.naturalWidth || 400;
+                        canvas.height = bgImg.naturalHeight || 225;
+                        var ctx = canvas.getContext('2d');
+                        if (ctx) {
+                            ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+                            var frozen = canvas.toDataURL('image/jpeg', 0.9);
+                            bgImg.dataset.frozenSrc = frozen;
+                            bgImg.setAttribute('src', frozen);
+                        }
+                    } catch (e) {}
+                };
+                if (bgImg.complete && bgImg.naturalWidth > 0) {
+                    capture();
+                } else {
+                    bgImg.addEventListener('load', capture, { once: true });
+                }
+            }
+
+            function syncLoginBg(nextPaused) {
+                paused = nextPaused;
+                if (paused) {
+                    freezeLoginFrame();
+                } else {
+                    var animSrc = bgImg.getAttribute('data-anim-src');
+                    if (animSrc) bgImg.setAttribute('src', animSrc);
+                }
+                pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+                pauseBtn.setAttribute('aria-label', paused ? 'Putar animasi latar gerbang sekolah' : 'Jeda animasi latar gerbang sekolah');
+                var lbl = pauseBtn.querySelector('[data-pause-label]');
+                if (lbl) lbl.textContent = paused ? 'Putar animasi' : 'Jeda animasi';
+            }
+
+            if (reduced) syncLoginBg(true);
+            pauseBtn.addEventListener('click', function () {
+                syncLoginBg(!paused);
+            });
+        }
     })();
 </script>
 
