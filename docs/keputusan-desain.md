@@ -4,7 +4,7 @@ Dokumen ini mencatat alasan satu baris untuk setiap keputusan visual utama sesua
 
 ## Design Read & Dial
 
-`Reading this as: aplikasi web sekolah (beranda publik, halaman masuk, dan panel kerja guru serta admin) untuk SMK Muhammadiyah 4 Boyolali, gaya datar geometris terinspirasi GitHub dari DESIGN.md, dial ENERGY 1 / RHYTHM 2 / MOTION 1.`
+`Reading this as: aplikasi web sekolah (beranda publik sinematik dengan kamera turun dari sudut atas masuk ke area sekolah [dial ENERGY 2 / RHYTHM 2 / MOTION 3], serta halaman masuk dan panel kerja guru/admin yang tenang [dial ENERGY 1 / RHYTHM 2 / MOTION 1]) untuk SMK Muhammadiyah 4 Boyolali.`
 
 ## Keputusan Visual Utama (Satu Baris per Keputusan)
 
@@ -18,5 +18,5 @@ Dokumen ini mencatat alasan satu baris untuk setiap keputusan visual utama sesua
 8. **Daftar baris menggantikan kartu seragam:** Catatan harian, jadwal mengajar guru, dan pilih kelas absensi memakai daftar baris (`.cg-list-row`) dan tabel agar mudah dipindai tanpa pengulangan kartu (R-14).
 9. **Komposisi beranda sekolah dengan slot foto (`public/img/sekolah/`):** Banner hero penuh dengan lapisan scrim gelap (`rgba(15, 23, 42, 0.76)`) mengikuti referensi sekolah yang diberikan pemilik sambil menjamin kontras teks putih di atas foto tetap lolos WCAG AA (R-25) dan memudahkan penggantian foto tanpa mengedit kode.
 10. **Ikon dan avatar:** Ikon FontAwesome hanya dipakai sebagai penanda fungsional navigasi dan kontak tanpa ikon dekoratif AI atau emoji, sementara avatar pengguna memakai inisial nama asli (R-04, R-23).
-11. **Gerakan minimal (`MOTION 1`):** Transisi dibatasi 150ms pada warna/border saat hover dan dimatikan sepenuhnya saat `prefers-reduced-motion: reduce` aktif (R-19, R-39).
+11. **Koreografi kamera beranda (`MOTION 3` di beranda, `MOTION 1` di panel kerja):** Atas permintaan pemilik, hero beranda memakai efek kamera turun dari sudut udara (`rotateX` + `scale` 1,65 detik saat muat, dilanjutkan dolly masuk ke pintu gedung mengikuti scroll pengguna tanpa scroll-jacking) untuk mengantar mata dari halaman luar ke seksi ruang kelas, sedangkan panel kerja tetap tenang dan seluruh animasi berhenti penuh saat `prefers-reduced-motion: reduce` aktif (R-19, R-39).
 12. **Aksesibilitas fokus & kontras (`DESIGN.md` vs R-25/R-32):** Indikator `:focus-visible` `2px solid #0969DA` (gelap `#60A5FA`) dipertahankan pada seluruh kontrol interaktif dan seluruh pasangan warna biru diverifikasi lolos rasio kontras minimum 4,5:1.

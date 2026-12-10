@@ -33,9 +33,9 @@
 
     <style>
         /*
-         * Reading this as: halaman beranda sekolah untuk guru dan staf SMK Muhammadiyah 4 Boyolali,
-         * gaya datar geometris terinspirasi GitHub dari DESIGN.md dengan komposisi banner sekolah,
-         * dial ENERGY 1 / RHYTHM 2 / MOTION 1.
+         * Reading this as: halaman beranda publik sekolah untuk guru dan staf SMK Muhammadiyah 4 Boyolali,
+         * gaya datar geometris biru-slate dengan koreografi kamera turun dari sudut atas masuk ke area sekolah,
+         * dial ENERGY 2 / RHYTHM 2 / MOTION 3.
          */
         html {
             scroll-padding-top: 84px;
@@ -48,8 +48,10 @@
             padding: 0 16px;
         }
 
-        /* Pita info sekolah paling atas (#191F1B) */
+        /* Pita info sekolah paling atas (#0F172A) */
         .cg-util-bar {
+            position: relative;
+            z-index: 110;
             background-color: var(--cg-header-bg);
             color: var(--cg-header-muted);
             border-bottom: 1px solid var(--cg-header-border);
@@ -82,11 +84,11 @@
             text-decoration: underline;
         }
 
-        /* Navbar utama terang di bawah utility bar */
+        /* Navbar utama */
         .cg-site-header {
             position: sticky;
             top: 0;
-            z-index: 100;
+            z-index: 105;
             background-color: var(--cg-canvas);
             border-bottom: 1px solid var(--cg-border);
             box-shadow: var(--cg-shadow-nav);
@@ -128,7 +130,7 @@
         .cg-brand-title {
             display: block;
             font-size: 16px;
-            font-weight: 600;
+            font-weight: 700;
             line-height: 1.2;
             color: var(--cg-ink);
         }
@@ -174,34 +176,101 @@
             text-underline-offset: 4px;
         }
 
-        /* Hero Banner Sekolah dengan foto penuh + scrim gelap untuk kontras AA */
-        .cg-school-hero {
+        /* ==========================================================================
+           Panggung Kamera Hero: "Dari Atas Masuk ke Dalam"
+           Default tanpa gerak (aman untuk non-JS & reduced-motion);
+           koreografi kamera aktif hanya pada prefers-reduced-motion: no-preference.
+           ========================================================================== */
+
+        .cg-camera-track {
+            --cam-p: 0;
             position: relative;
-            background-color: var(--cg-header-bg);
-            color: #FFFFFF;
+            background-color: #0F172A;
+        }
+
+        .cg-camera-stage {
+            position: relative;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
             overflow: hidden;
+            background-color: #0F172A;
+            color: #FFFFFF;
             border-bottom: 1px solid var(--cg-header-border);
         }
 
-        .cg-hero-bg {
+        .cg-cam-world {
             position: absolute;
             inset: 0;
+            z-index: 0;
+            transform-origin: 50% 43%;
+        }
+
+        .cg-hero-bg {
+            display: block;
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: center;
+            object-position: 50% 43%;
         }
 
+        /* Cadangan visual arsitektural halaman sekolah dari atas bila file foto dihapus */
+        .cg-aerial-fallback {
+            width: 100%;
+            height: 100%;
+            background-color: #0F172A;
+            background-image:
+                linear-gradient(180deg, rgba(15, 23, 42, 0.25) 0%, rgba(15, 23, 42, 0.8) 100%),
+                radial-gradient(ellipse at 65% 42%, rgba(9, 105, 218, 0.28) 0%, rgba(15, 23, 42, 0) 62%);
+        }
+
+        /* Scrim terkalibrasi: kontras teks putih >= 8.36:1 bahkan di atas langit putih */
         .cg-hero-scrim {
             position: absolute;
             inset: 0;
-            background: rgba(15, 23, 42, 0.76);
+            z-index: 1;
+            background:
+                linear-gradient(180deg, rgba(15, 23, 42, 0.62) 0%, rgba(15, 23, 42, 0.28) 38%, rgba(15, 23, 42, 0.84) 100%),
+                linear-gradient(100deg, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.78) 52%, rgba(15, 23, 42, 0.50) 100%);
+        }
+
+        /* Bingkai bidik arsitektural tipis sebagai penanda perspektif kamera */
+        .cg-cam-frame {
+            position: absolute;
+            inset: 20px;
+            z-index: 2;
+            pointer-events: none;
+            border: 1px solid rgba(203, 213, 225, 0.18);
+        }
+
+        .cg-cam-frame::before,
+        .cg-cam-frame::after {
+            content: "";
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-color: rgba(203, 213, 225, 0.55);
+            border-style: solid;
+        }
+
+        .cg-cam-frame::before {
+            top: -1px;
+            left: -1px;
+            border-width: 2px 0 0 2px;
+        }
+
+        .cg-cam-frame::after {
+            bottom: -1px;
+            right: -1px;
+            border-width: 0 2px 2px 0;
         }
 
         .cg-hero-inner {
             position: relative;
-            z-index: 1;
-            padding: 56px 0 80px;
+            z-index: 3;
+            padding: 56px 0 88px;
+            width: 100%;
         }
 
         .cg-hero-content {
@@ -209,27 +278,28 @@
         }
 
         .cg-hero-kicker {
-            margin: 0 0 8px;
+            margin: 0 0 10px;
             font-size: 13px;
             font-weight: 600;
-            color: #CBD5E1;
+            color: #E2E8F0;
+            letter-spacing: 0.02em;
         }
 
         .cg-hero-content h1 {
-            margin: 0 0 12px;
+            margin: 0 0 14px;
             font-family: var(--cg-font-display);
-            font-size: clamp(30px, 1.6rem + 1.8vw, 42px);
+            font-size: clamp(30px, 1.6rem + 1.8vw, 44px);
             font-weight: 700;
-            line-height: 1.2;
+            line-height: 1.18;
             letter-spacing: -0.01em;
             color: #FFFFFF;
         }
 
         .cg-hero-content p.cg-hero-lead {
-            margin: 0 0 24px;
+            margin: 0 0 26px;
             font-size: 16px;
-            line-height: 1.5;
-            color: #F1F5F9;
+            line-height: 1.55;
+            color: #E2E8F0;
         }
 
         .cg-hero-cta {
@@ -241,7 +311,7 @@
         .cg-hero-cta .cg-btn-primary {
             background-color: #0969DA;
             color: #FFFFFF;
-            border-color: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.22);
         }
 
         .cg-hero-cta .cg-btn-primary:hover {
@@ -250,7 +320,7 @@
         }
 
         .cg-hero-cta .cg-btn-outline-hero {
-            background-color: rgba(15, 23, 42, 0.6);
+            background-color: rgba(15, 23, 42, 0.68);
             color: #FFFFFF;
             border: 1px solid #CBD5E1;
         }
@@ -262,11 +332,147 @@
             text-decoration: none;
         }
 
-        /* Pita fitur nyata di bawah hero (mengikuti referensi sekolah, sudut tajam 0px) */
+        /* Penanda arah masuk di bagian bawah frame kamera */
+        .cg-cam-cue-wrap {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 52px;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        .cg-cam-cue {
+            pointer-events: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 36px;
+            padding: 6px 12px;
+            background-color: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(203, 213, 225, 0.35);
+            border-radius: var(--cg-radius-xs);
+            color: #E2E8F0;
+            font-size: 12px;
+            font-weight: 500;
+            text-decoration: none;
+        }
+
+        .cg-cam-cue:hover {
+            background-color: #1E293B;
+            color: #FFFFFF;
+            border-color: #FFFFFF;
+            text-decoration: none;
+        }
+
+        /* Koreografi 3D aktif hanya bila pengguna mengizinkan gerakan */
+        @media (prefers-reduced-motion: no-preference) {
+            html.has-cam-motion .cg-camera-track {
+                height: 136dvh;
+            }
+
+            html.has-cam-motion .cg-camera-stage {
+                position: sticky;
+                top: 64px;
+                height: calc(100dvh - 64px);
+                min-height: 480px;
+                perspective: 1400px;
+            }
+
+            /* Fase 1 (Saat halaman dibuka): kamera turun dari posisi udara tinggi */
+            html.has-cam-motion .cg-cam-world {
+                will-change: transform;
+                transform:
+                    translate3d(0, calc(var(--cam-p) * 2.5%), 0)
+                    scale(calc(1.06 + var(--cam-p) * 0.36))
+                    rotateX(calc(2.5deg - var(--cam-p) * 2.5deg));
+                transition: transform 0.08s linear;
+            }
+
+            html.has-cam-motion.cam-entering .cg-cam-world {
+                animation: cgAerialDescent 1.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+            }
+
+            @keyframes cgAerialDescent {
+                0% {
+                    transform: translate3d(0, -9%, 0) scale(1.30) rotateX(10deg);
+                    filter: brightness(1.08);
+                }
+                100% {
+                    transform: translate3d(0, 0%, 0) scale(1.06) rotateX(2.5deg);
+                    filter: brightness(1);
+                }
+            }
+
+            html.has-cam-motion .cg-cam-frame {
+                will-change: transform, opacity;
+                transform: scale(calc(1 + var(--cam-p) * 0.14));
+                opacity: calc(1 - var(--cam-p) * 0.9);
+            }
+
+            html.has-cam-motion.cam-entering .cg-cam-frame {
+                animation: cgFrameSettle 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+            }
+
+            @keyframes cgFrameSettle {
+                0% {
+                    opacity: 0;
+                    transform: scale(1.08);
+                }
+                100% {
+                    opacity: 1;
+                    transform: scale(1);
+                }
+            }
+
+            html.has-cam-motion .cg-hero-copy-plane {
+                will-change: transform, opacity;
+                transform:
+                    translate3d(0, calc(var(--cam-p) * -42px), 0)
+                    scale(calc(1 + var(--cam-p) * 0.04));
+                opacity: calc(1 - var(--cam-p) * 0.88);
+            }
+
+            html.has-cam-motion.cam-entering .cg-hero-copy-plane {
+                animation: cgCopyArrive 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.22s both;
+            }
+
+            @keyframes cgCopyArrive {
+                0% {
+                    opacity: 0;
+                    transform: translate3d(0, 26px, 0) scale(0.97);
+                }
+                100% {
+                    opacity: 1;
+                    transform: translate3d(0, 0, 0) scale(1);
+                }
+            }
+
+            html.has-cam-motion .cg-cam-cue-wrap {
+                opacity: calc(1 - min(1, var(--cam-p) * 2.8));
+                transform: translate3d(0, calc(var(--cam-p) * 12px), 0);
+            }
+
+            /* Transisi masuk ke ruang dalam saat seksi berikutnya muncul */
+            html.has-cam-motion .cg-depth-reveal {
+                opacity: 0;
+                transform: translate3d(0, 28px, 0) scale(0.985);
+                transition:
+                    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+
+            html.has-cam-motion .cg-depth-reveal.is-in {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1);
+            }
+        }
+
+        /* Pita fitur utama sebagai ambang masuk ke dalam ruang kerja sekolah */
         .cg-feature-band {
             position: relative;
-            z-index: 2;
-            margin-top: -32px;
+            z-index: 5;
+            margin-top: -40px;
             margin-bottom: 48px;
         }
 
@@ -288,22 +494,22 @@
         }
 
         .cg-feature-icon {
-            width: 32px;
-            height: 32px;
+            width: 34px;
+            height: 34px;
             flex: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
             background-color: var(--cg-surface);
             border: 1px solid var(--cg-border);
-            color: var(--cg-ink);
+            color: var(--cg-primary);
             font-size: 14px;
         }
 
         .cg-feature-item h2 {
             margin: 0 0 4px;
             font-size: 15px;
-            font-weight: 600;
+            font-weight: 700;
             color: var(--cg-ink);
         }
 
@@ -313,8 +519,10 @@
             color: var(--cg-body);
         }
 
-        /* Seksi Tentang (foto sekolah kiri, teks kanan) */
+        /* Seksi Ruang Dalam / Tentang Aplikasi */
         .cg-about {
+            position: relative;
+            z-index: 5;
             padding: 16px 0 56px;
             background-color: var(--cg-canvas);
         }
@@ -342,14 +550,14 @@
         .cg-section-kicker {
             margin: 0 0 6px;
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
             color: var(--cg-primary);
         }
 
         .cg-section-title {
             margin: 0 0 12px;
             font-family: var(--cg-font-display);
-            font-size: clamp(24px, 1.3rem + 0.8vw, 28px);
+            font-size: clamp(24px, 1.3rem + 0.8vw, 30px);
             font-weight: 700;
             line-height: 1.25;
             color: var(--cg-ink);
@@ -358,12 +566,14 @@
         .cg-about-copy p {
             margin: 0 0 16px;
             font-size: 14px;
-            line-height: 1.6;
+            line-height: 1.65;
             color: var(--cg-body);
         }
 
         /* Seksi Kontak & Peta */
         .cg-contact {
+            position: relative;
+            z-index: 5;
             padding: 48px 0;
             background-color: var(--cg-surface);
             border-top: 1px solid var(--cg-border);
@@ -382,7 +592,7 @@
 
         .cg-contact-list dt {
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
             color: var(--cg-body);
             margin-bottom: 4px;
         }
@@ -412,8 +622,10 @@
             background-color: var(--cg-canvas);
         }
 
-        /* Footer gelap #191F1B dengan tautan nyata saja */
+        /* Footer gelap #0F172A */
         .cg-site-footer {
+            position: relative;
+            z-index: 5;
             background-color: var(--cg-header-bg);
             color: var(--cg-header-muted);
             padding: 40px 0 28px;
@@ -430,7 +642,7 @@
         .cg-footer-heading {
             margin: 0 0 10px;
             font-size: 14px;
-            font-weight: 600;
+            font-weight: 700;
             color: #FFFFFF;
         }
 
@@ -486,8 +698,22 @@
                 margin-right: 12px;
             }
 
+            .cg-cam-frame {
+                inset: 28px;
+            }
+
             .cg-hero-inner {
-                padding: 80px 0 104px;
+                padding: 84px 0 112px;
+            }
+
+            @media (prefers-reduced-motion: no-preference) {
+                html.has-cam-motion .cg-camera-track {
+                    height: 152dvh;
+                }
+            }
+
+            .cg-feature-band {
+                margin-top: -52px;
             }
 
             .cg-feature-strip {
@@ -557,36 +783,53 @@
 </header>
 
 <main id="konten-utama">
-    <section class="cg-school-hero" id="beranda">
-        @if ($heroPhoto)
-            <img src="{{ $heroPhoto }}"
-                 alt="Foto gedung SMK Muhammadiyah 4 Boyolali"
-                 class="cg-hero-bg"
-                 width="1440" height="720"
-                 fetchpriority="high">
-            <div class="cg-hero-scrim" aria-hidden="true"></div>
-        @endif
+    <section class="cg-camera-track" id="beranda" aria-label="Pengantar Catatan Guru">
+        <div class="cg-camera-stage">
+            <div class="cg-cam-world">
+                @if ($heroPhoto)
+                    <img src="{{ $heroPhoto }}"
+                         alt="Ilustrasi sudut pandang udara halaman sekolah menuju pintu masuk utama"
+                         class="cg-hero-bg"
+                         width="1344" height="756"
+                         fetchpriority="high">
+                @else
+                    <div class="cg-aerial-fallback" aria-hidden="true"></div>
+                @endif
+            </div>
 
-        <div class="cg-wrap cg-hero-inner">
-            <div class="cg-hero-content">
-                <p class="cg-hero-kicker">SMK Muhammadiyah 4 Boyolali</p>
-                <h1>Portal Catatan Mengajar dan Absensi Guru</h1>
-                <p class="cg-hero-lead">Catat materi pertemuan harian, pantau jadwal mengajar mingguan, dan rekam kehadiran siswa per kelas dalam satu aplikasi internal sekolah.</p>
-                <div class="cg-hero-cta">
-                    @auth
-                        <a class="cg-btn cg-btn-primary cg-btn-lg" href="{{ route('dashboard') }}">Buka Dashboard</a>
-                    @else
-                        <a class="cg-btn cg-btn-primary cg-btn-lg" href="{{ route('login') }}">Masuk ke Akun Anda</a>
-                    @endauth
-                    <a class="cg-btn cg-btn-outline-hero cg-btn-lg" href="#kontak">Lihat Kontak Sekolah</a>
+            <div class="cg-hero-scrim" aria-hidden="true"></div>
+            <div class="cg-cam-frame" aria-hidden="true"></div>
+
+            <div class="cg-wrap cg-hero-inner">
+                <div class="cg-hero-content cg-hero-copy-plane">
+                    <p class="cg-hero-kicker">SMK Muhammadiyah 4 Boyolali</p>
+                    <h1>Portal Catatan Mengajar dan Absensi Guru</h1>
+                    <p class="cg-hero-lead">Catat materi pertemuan harian, pantau jadwal mengajar mingguan, dan rekam kehadiran siswa per kelas dalam satu ruang kerja internal sekolah.</p>
+                    <div class="cg-hero-cta">
+                        @auth
+                            <a class="cg-btn cg-btn-primary cg-btn-lg" href="{{ route('dashboard') }}">Buka Dashboard</a>
+                        @else
+                            <a class="cg-btn cg-btn-primary cg-btn-lg" href="{{ route('login') }}">Masuk ke Akun Anda</a>
+                        @endauth
+                        <a class="cg-btn cg-btn-outline-hero cg-btn-lg" href="#tentang">Masuk ke Ruang Kelas</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cg-cam-cue-wrap">
+                <div class="cg-wrap">
+                    <a href="#fitur-utama" class="cg-cam-cue">
+                        <i class="fas fa-arrow-down" aria-hidden="true"></i>
+                        <span>Gulir untuk masuk ke dalam</span>
+                    </a>
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="cg-feature-band" aria-label="Fitur utama aplikasi">
+    <section class="cg-feature-band" id="fitur-utama" aria-label="Fitur utama aplikasi">
         <div class="cg-wrap">
-            <div class="cg-feature-strip">
+            <div class="cg-feature-strip cg-depth-reveal">
                 <div class="cg-feature-item">
                     <span class="cg-feature-icon" aria-hidden="true"><i class="fas fa-book"></i></span>
                     <div>
@@ -614,17 +857,17 @@
 
     <section class="cg-about" id="tentang">
         <div class="cg-wrap">
-            <div class="cg-about-grid">
+            <div class="cg-about-grid cg-depth-reveal">
                 <div class="cg-photo-frame">
                     <img src="{{ $aboutPhoto }}"
-                         alt="Suasana kegiatan SMK Muhammadiyah 4 Boyolali"
-                         width="600" height="400"
+                         alt="Ilustrasi pintu masuk ruang kelas dengan buku catatan mengajar di meja"
+                         width="1248" height="832"
                          @if(!$heroPhoto) fetchpriority="high" @endif>
                 </div>
                 <div class="cg-about-copy">
-                    <p class="cg-section-kicker">Tentang Aplikasi</p>
+                    <p class="cg-section-kicker">Di Dalam Ruang Kelas</p>
                     <h2 class="cg-section-title">Catatan mengajar yang tersimpan rapi dan pribadi</h2>
-                    <p>Catatan Guru digunakan secara internal oleh guru dan administrator SMK Muhammadiyah 4 Boyolali untuk mendokumentasikan kegiatan belajar mengajar harian.</p>
+                    <p>Catatan Guru digunakan secara internal oleh guru dan administrator SMK Muhammadiyah 4 Boyolali untuk mendokumentasikan kegiatan belajar mengajar harian langsung dari meja kelas.</p>
                     <p>Setiap guru hanya mengakses jadwal, catatan harian, dan absensi sesuai akunnya setelah masuk menggunakan email dan password sekolah.</p>
                     @auth
                         <a class="cg-btn cg-btn-primary" href="{{ route('dashboard') }}">Buka Dashboard Anda</a>
@@ -638,10 +881,10 @@
 
     <section class="cg-contact" id="kontak">
         <div class="cg-wrap">
-            <div class="cg-contact-grid">
+            <div class="cg-contact-grid cg-depth-reveal">
                 <div>
-                    <p class="cg-section-kicker">Informasi Sekolah</p>
-                    <h2 class="cg-section-title">Kontak SMK Muhammadiyah 4 Boyolali</h2>
+                    <p class="cg-section-kicker">Lokasi & Kontak</p>
+                    <h2 class="cg-section-title">SMK Muhammadiyah 4 Boyolali</h2>
                     <dl class="cg-contact-list">
                         <dt>Alamat</dt>
                         <dd>Jl. Lembayung No.4, Sidoharjo, Pulisen, Boyolali, Jawa Tengah 57316</dd>
@@ -700,6 +943,66 @@
         </div>
     </div>
 </footer>
+
+<script>
+    (function () {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+
+        var root = document.documentElement;
+        var track = document.getElementById('beranda');
+        if (!track) return;
+
+        root.classList.add('has-cam-motion', 'cam-entering');
+
+        // Lepas kelas animasi turun awal setelah selesai agar scroll-dolly mengambil alih mulus
+        window.setTimeout(function () {
+            root.classList.remove('cam-entering');
+        }, 1700);
+
+        var ticking = false;
+
+        function updateCamera() {
+            ticking = false;
+            var rect = track.getBoundingClientRect();
+            var stage = track.querySelector('.cg-camera-stage');
+            var stageH = stage ? stage.offsetHeight : window.innerHeight;
+            var travel = Math.max(1, track.offsetHeight - stageH);
+            var scrolled = Math.min(Math.max(0, -rect.top), travel);
+            var progress = scrolled / travel;
+            track.style.setProperty('--cam-p', progress.toFixed(4));
+        }
+
+        window.addEventListener('scroll', function () {
+            if (!ticking) {
+                ticking = true;
+                window.requestAnimationFrame(updateCamera);
+            }
+        }, { passive: true });
+
+        window.addEventListener('resize', updateCamera, { passive: true });
+        updateCamera();
+
+        // Transisi kedalaman satu kali untuk seksi ruang dalam
+        var reveals = document.querySelectorAll('.cg-depth-reveal');
+        if (!('IntersectionObserver' in window)) {
+            reveals.forEach(function (el) { el.classList.add('is-in'); });
+            return;
+        }
+
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-in');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        reveals.forEach(function (el) { observer.observe(el); });
+    })();
+</script>
 
 </body>
 </html>
