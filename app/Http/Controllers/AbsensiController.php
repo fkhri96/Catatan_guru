@@ -4,27 +4,38 @@ namespace App\Http\Controllers;
 
 use App\Models\Absensi;
 use App\Models\Kelas;
+use App\Services\PemantauMengajar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class AbsensiController extends Controller
 {
-    public function pilihKelas()
+    public function pilihKelas(PemantauMengajar $pemantau)
     {
-        $kelas = Kelas::withCount('murids')->orderBy('nama_kelas')->get();
+        $hariIni = now()->startOfDay();
+        $kelasTerjadwal = $pemantau->sesi($hariIni, Auth::id())->pluck('kelasId')->filter()->unique();
+
+        // Kelas yang diajar hari ini naik ke atas karena itu yang paling sering dicari
+        $kelas = Kelas::withCount('murids')->orderBy('nama_kelas')->get()
+            ->sortByDesc(fn ($k) => $kelasTerjadwal->contains($k->id))
+            ->values();
 
         return view('guru.absensi.kelas', [
             'title' => 'Pilih Kelas Absensi',
             'menuAktif' => 'absensi',
             'kelas' => $kelas,
+            'kelasTerjadwal' => $kelasTerjadwal,
+            'absensiHariIni' => $pemantau->absensiPerKelas($kelas->pluck('id'), $hariIni, $hariIni),
         ]);
     }
 
     public function form(Kelas $kelas)
     {
         $murids = $kelas->murids()->orderBy('nama')->get();
-        $absensiHariIni = Absensi::where('kelas_id', $kelas->id)
-            ->whereDate('tanggal', date('Y-m-d'))
+        $absensiHariIni = Absensi::with('guru')
+            ->where('kelas_id', $kelas->id)
+            ->whereDate('tanggal', now()->toDateString())
             ->get()
             ->keyBy('murid_id');
 
@@ -52,25 +63,38 @@ class AbsensiController extends Controller
             'status.min' => 'Minimal satu murid harus memiliki status kehadiran.',
             'status.*.required' => 'Pilih status kehadiran untuk setiap murid.',
             'status.*.in' => 'Status kehadiran hanya boleh Hadir, Izin, Sakit, atau Alpa.',
+            'keterangan.*.max' => 'Keterangan maksimal 255 karakter.',
         ]);
 
-        foreach ($validated['status'] as $murid_id => $status) {
-            Absensi::updateOrCreate(
-                [
-                    'murid_id' => $murid_id,
-                    'tanggal' => date('Y-m-d'),
-                ],
-                [
-                    'kelas_id' => $validated['kelas_id'],
-                    'guru_id' => Auth::id(),
-                    'status' => $status,
-                    'keterangan' => $request->input("keterangan.{$murid_id}"),
-                ]
-            );
-        }
+        $kelas = Kelas::findOrFail($validated['kelas_id']);
+
+        // Hanya murid yang memang terdaftar di kelas ini yang boleh disimpan
+        $status = array_intersect_key(
+            $validated['status'],
+            $kelas->murids()->pluck('id', 'id')->all()
+        );
+
+        DB::transaction(function () use ($status, $kelas, $request) {
+            foreach ($status as $muridId => $nilai) {
+                Absensi::updateOrCreate(
+                    [
+                        'murid_id' => $muridId,
+                        'tanggal' => now()->toDateString(),
+                    ],
+                    [
+                        'kelas_id' => $kelas->id,
+                        'guru_id' => Auth::id(),
+                        'status' => $nilai,
+                        'keterangan' => $request->input("keterangan.{$muridId}"),
+                    ]
+                );
+            }
+        });
+
+        $hadir = count(array_keys($status, 'hadir', true));
 
         return redirect()
             ->route('guru.absensi.kelas')
-            ->with('success', 'Absensi harian berhasil disimpan.');
+            ->with('success', "Absensi {$kelas->nama_kelas} tersimpan: {$hadir} dari " . count($status) . ' siswa hadir.');
     }
 }

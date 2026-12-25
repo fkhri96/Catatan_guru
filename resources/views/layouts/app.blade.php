@@ -28,12 +28,15 @@
                         <i class="fas fa-bars" aria-hidden="true"></i>
                         <span>Menu</span>
                     </button>
-                    <span class="cg-topbar-title">{{ $title ?? 'Catatan Guru' }}</span>
+                    <p class="cg-topbar-date d-none d-md-block">
+                        {{ now()->locale('id')->translatedFormat('l, j F Y') }}
+                        <time id="cg-clock">{{ now()->format('H.i') }} WIB</time>
+                    </p>
                 </div>
 
                 <div class="cg-topbar-right">
                     <button type="button"
-                            class="cg-btn cg-btn-secondary cg-btn-sm"
+                            class="cg-btn cg-btn-secondary"
                             data-theme-toggle
                             aria-pressed="false"
                             aria-label="Aktifkan tema gelap">
@@ -46,12 +49,13 @@
                                 id="cg-user-menu-btn"
                                 aria-haspopup="menu"
                                 aria-expanded="false"
-                                aria-controls="cg-user-menu">
+                                aria-controls="cg-user-menu"
+                                aria-label="Menu akun {{ $displayName }}">
                             @if (!empty($currentUser->foto_profil_url))
                                 <img src="{{ $currentUser->foto_profil_url }}"
-                                     alt="Foto profil {{ $displayName }}"
+                                     alt=""
                                      class="cg-avatar-photo"
-                                     width="24" height="24">
+                                     width="28" height="28">
                             @else
                                 <span class="cg-avatar-initial" aria-hidden="true">{{ $initials }}</span>
                             @endif
@@ -63,18 +67,15 @@
                              id="cg-user-menu"
                              role="menu"
                              aria-labelledby="cg-user-menu-btn"
-                             style="right: 0; left: auto; min-width: 210px; margin-top: 6px;">
+                             style="right: 0; left: auto; min-width: 230px; margin-top: 6px;">
                             <div class="px-3 py-2">
-                                <div style="font-weight: 600; font-size: 14px; color: var(--cg-ink);">{{ $displayName }}</div>
-                                <div class="mt-1">
-                                    <span class="cg-status-badge cg-status-success">{{ $currentUser->role ?? 'User' }}</span>
-                                </div>
+                                <div style="font-weight: 600; font-size: 15px; color: var(--cg-ink);">{{ $displayName }}</div>
+                                <div style="font-size: 13px; color: var(--cg-body);">{{ $currentUser->role ?? 'User' }}</div>
                             </div>
                             <div class="dropdown-divider"></div>
                             <a class="dropdown-item" href="{{ route('pengaturan.index') }}" role="menuitem">
                                 <i class="fas fa-cog me-2" aria-hidden="true"></i> Pengaturan Akun
                             </a>
-                            <div class="dropdown-divider"></div>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
                                 <button type="submit" class="dropdown-item" role="menuitem">
@@ -87,9 +88,7 @@
             </header>
 
             <main class="cg-content" id="konten-utama">
-                @if (session('success'))
-                    <div class="alert alert-success mb-3" role="status">{{ session('success') }}</div>
-                @endif
+                {{-- Pesan sukses tampil sebagai pemberitahuan singkat di layouts.footer --}}
                 @if (session('warning'))
                     <div class="alert alert-warning mb-3" role="alert">{{ session('warning') }}</div>
                 @endif
@@ -134,6 +133,21 @@
                     btn.focus();
                 }
             });
+        })();
+
+        (function () {
+            // Selisih ke jam server membuat tampilan tetap benar walau jam perangkat meleset
+            var clock = document.getElementById('cg-clock');
+            var offset = {{ now()->getTimestampMs() }} - Date.now();
+            var format = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' });
+
+            window.cgNow = function () { return Date.now() + offset; };
+
+            function render() {
+                clock.textContent = format.format(window.cgNow()).replace(':', '.') + ' WIB';
+            }
+            render();
+            setInterval(render, 10000);
         })();
     </script>
 

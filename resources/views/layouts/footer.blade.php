@@ -12,22 +12,22 @@
 
     @session('success')
     <script>
+        // Pesan gagal dan peringatan tetap tertulis di halaman (layouts.app), jadi tidak ikut hilang
         Swal.fire({
-            title: "Sukses",
-            text: @json(session('success')),
-            icon: "success",
-            confirmButtonColor: "#0969DA"
-        });
-    </script>
-    @endsession
-
-    @session('error')
-    <script>
-        Swal.fire({
-            title: "Gagal",
-            text: @json(session('error')),
-            icon: "error",
-            confirmButtonColor: "#0969DA"
+            toast: true,
+            position: 'top-end',
+            icon: 'success',
+            title: @json(session('success')),
+            timer: 5000,
+            timerProgressBar: true,
+            showConfirmButton: false,
+            showCloseButton: true,
+            closeButtonAriaLabel: 'Tutup pemberitahuan',
+            customClass: { popup: 'cg-toast' },
+            didOpen: function (toast) {
+                toast.addEventListener('mouseenter', Swal.stopTimer);
+                toast.addEventListener('mouseleave', Swal.resumeTimer);
+            }
         });
     </script>
     @endsession

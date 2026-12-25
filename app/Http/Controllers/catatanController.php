@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\CatatanHarian;
 use App\Models\JadwalDetail;
+use App\Services\PemantauMengajar;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 class CatatanController extends Controller
@@ -45,9 +47,10 @@ class CatatanController extends Controller
         ]);
     }
 
-    public function create($jadwal_id = null)
+    public function create(Request $request, PemantauMengajar $pemantau, $jadwal_id = null)
     {
         $guruId = Auth::id();
+        $tanggal = $this->tanggalDiminta($request);
 
         $jadwal = JadwalDetail::with([
                 'mataPelajaranKelas.mataPelajaran',
@@ -74,13 +77,36 @@ class CatatanController extends Controller
             }
         }
 
+        $kelasId = $selectedJadwal?->mataPelajaranKelas?->kelas_id;
+
         return view('guru.catatan.create', [
             'title' => 'Tambah Catatan',
             'menuAktif' => 'catatan',
             'jadwal' => $jadwal,
             'selectedJadwal' => $selectedJadwal,
+            'tanggal' => $tanggal,
+            'absensiKelas' => $kelasId
+                ? $pemantau->absensiPerKelas([$kelasId], $tanggal, $tanggal)->first()
+                : null,
             'user' => Auth::user(),
         ]);
+    }
+
+    /**
+     * Tanggal dari tautan "catatan yang terlewat"; selain tanggal lampau yang sah dianggap hari ini.
+     */
+    private function tanggalDiminta(Request $request): Carbon
+    {
+        $hariIni = now()->startOfDay();
+        $teks = (string) $request->query('tanggal');
+
+        if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $teks, $bagian) || !checkdate((int) $bagian[2], (int) $bagian[3], (int) $bagian[1])) {
+            return $hariIni;
+        }
+
+        $tanggal = Carbon::parse($teks)->startOfDay();
+
+        return $tanggal->gt($hariIni) ? $hariIni : $tanggal;
     }
 
     public function store(Request $request)

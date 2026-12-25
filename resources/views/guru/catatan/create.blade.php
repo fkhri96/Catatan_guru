@@ -58,7 +58,7 @@
                         <label for="tanggal" class="form-label">Tanggal Mengajar *</label>
                         <input type="date" id="tanggal" name="tanggal"
                                class="form-control @error('tanggal') is-invalid @enderror"
-                               value="{{ old('tanggal', date('Y-m-d')) }}"
+                               value="{{ old('tanggal', $tanggal->toDateString()) }}"
                                max="{{ date('Y-m-d') }}" required>
                         @error('tanggal')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -92,7 +92,13 @@
                         <label for="kehadiran_siswa" class="form-label">Jumlah Siswa Hadir</label>
                         <input type="number" id="kehadiran_siswa" name="kehadiran_siswa"
                                class="form-control @error('kehadiran_siswa') is-invalid @enderror"
-                               value="{{ old('kehadiran_siswa') }}" min="0" max="200" placeholder="Opsional">
+                               value="{{ old('kehadiran_siswa', $absensiKelas?->hadir) }}" min="0" max="200" placeholder="Opsional"
+                               @if ($absensiKelas) aria-describedby="asal-kehadiran" @endif>
+                        @if ($absensiKelas)
+                            <small id="asal-kehadiran" class="d-block mt-1" style="font-size: 13px; color: var(--cg-body);">
+                                Terisi dari absensi {{ $tanggal->format('d/m/Y') }}: {{ $absensiKelas->hadir }} dari {{ $absensiKelas->tercatat }} hadir.
+                            </small>
+                        @endif
                         @error('kehadiran_siswa')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -130,6 +136,20 @@
         form.addEventListener('submit', function () {
             btn.disabled = true;
             btn.textContent = 'Menyimpan...';
+        });
+
+        // Angka dari absensi hanya berlaku untuk jadwal dan tanggal semula
+        var source = document.getElementById('asal-kehadiran');
+        var present = document.getElementById('kehadiran_siswa');
+        if (!source) return;
+        var filled = present.value;
+        ['jadwal_detail_id', 'tanggal'].forEach(function (id) {
+            document.getElementById(id).addEventListener('change', function () {
+                if (source.hidden) return;
+                if (present.value === filled) present.value = '';
+                source.classList.replace('d-block', 'd-none');
+                source.hidden = true;
+            });
         });
     })();
 </script>

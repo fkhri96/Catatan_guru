@@ -2,17 +2,28 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
+    private const MAKS_PERCOBAAN = 5;
+
+    private const JEDA_DETIK = 60;
+
     /**
      * Tampilkan halaman login.
      */
     public function showLogin()
     {
-        return view('auth.login');
+        if (Auth::check()) {
+            return redirect()->route('dashboard');
+        }
+
+        return view('Auth.login');
     }
 
     /**
@@ -20,10 +31,9 @@ class AuthController extends Controller
      */
     public function login(Request $request)
     {
-        // Validasi input
         $request->validate([
-            'email'    => 'required|email',
-            'password' => 'required|min:8',
+            'email'    => 'required|string|email',
+            'password' => 'required|string|min:8',
         ], [
             'email.required'    => 'Email tidak boleh kosong',
             'email.email'       => 'Format email tidak valid',
@@ -31,26 +41,77 @@ class AuthController extends Controller
             'password.min'      => 'Password minimal 8 karakter',
         ]);
 
-        // Ambil data input
-        $credentials = $request->only('email', 'password');
+        // Dibatasi per email dan alamat IP agar password tidak bisa ditebak berulang kali
+        $kunci = 'login:' . Str::lower($request->input('email')) . '|' . $request->ip();
 
-        // Coba login
-        if (Auth::attempt($credentials)) {
-            return redirect()->route('dashboard')->with('success', 'Anda berhasil login');
+        if (RateLimiter::tooManyAttempts($kunci, self::MAKS_PERCOBAAN)) {
+            return $this->gagal($request, 'Terlalu banyak percobaan masuk.', RateLimiter::availableIn($kunci));
         }
 
-        // Jika gagal login
-        return redirect()->back()->with('error', 'Email atau password salah');
+        if (Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
+            RateLimiter::clear($kunci);
+            $request->session()->regenerate();
+
+            return redirect()->to($this->tujuanSetelahMasuk($request));
+        }
+
+        RateLimiter::hit($kunci, self::JEDA_DETIK);
+        $sisa = RateLimiter::remaining($kunci, self::MAKS_PERCOBAAN);
+
+        if ($sisa <= 0) {
+            return $this->gagal($request, 'Email atau password salah.', RateLimiter::availableIn($kunci));
+        }
+
+        $pesan = 'Email atau password salah.';
+        if ($sisa <= 2) {
+            $pesan .= " Sisa {$sisa} percobaan sebelum harus menunggu.";
+        }
+
+        return $this->gagal($request, $pesan);
     }
 
     /**
      * Logout user.
      */
-     public function logout(Request $request)
+    public function logout(Request $request)
     {
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect()->route('login')->with('success', 'Anda berhasil logout');
+
+        return redirect()->route('login')->with('success', 'Anda sudah keluar dari akun.');
+    }
+
+    private function gagal(Request $request, string $pesan, int $tunggu = 0): RedirectResponse
+    {
+        $respons = redirect()->route('login')
+            ->withInput($request->only('email', 'remember'));
+
+        if ($tunggu > 0) {
+            return $respons
+                ->with('error', "{$pesan} Coba lagi setelah {$tunggu} detik, atau hubungi admin sekolah.")
+                ->with('tunggu', $tunggu);
+        }
+
+        return $respons->with('error', $pesan);
+    }
+
+    /**
+     * Kembali ke halaman yang tadi dibuka, kecuali halaman itu milik peran lain.
+     */
+    private function tujuanSetelahMasuk(Request $request): string
+    {
+        $dashboard = route('dashboard');
+        $tujuan = $request->session()->pull('url.intended', $dashboard);
+
+        $milikGuru = Str::startsWith($tujuan, url('/guru'));
+        $milikAdmin = Str::startsWith($tujuan, url('/user'));
+        $peran = Auth::user()->role;
+
+        if (($milikGuru && $peran !== 'Guru') || ($milikAdmin && $peran !== 'Admin')) {
+            return $dashboard;
+        }
+
+        return $tujuan;
     }
 }

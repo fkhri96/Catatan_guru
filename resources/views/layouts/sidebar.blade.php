@@ -4,9 +4,12 @@
 @endphp
 
 <aside class="cg-sidebar" id="cg-sidebar" aria-label="Navigasi samping">
-    <a class="cg-sidebar-brand" href="{{ route('welcome') }}">
-        <img src="{{ asset('img/download-removebg-preview.png') }}" alt="Logo SMK Muhammadiyah 4 Boyolali" width="28" height="28">
-        <span class="cg-sidebar-label">Catatan Guru</span>
+    <a class="cg-sidebar-brand" href="{{ route('welcome') }}" aria-label="Catatan Guru, buka beranda">
+        <img src="{{ asset('img/download-removebg-preview.png') }}" alt="" width="40" height="40">
+        <span class="cg-sidebar-label">
+            <strong>Catatan Guru</strong>
+            <small>SMK Muhammadiyah 4</small>
+        </span>
     </a>
 
     <nav class="cg-sidebar-nav" aria-label="Menu utama">
@@ -85,12 +88,21 @@
                     </a>
                 </li>
                 <li>
-                    <a class="cg-nav-link {{ request()->routeIs('guru.absensi.*') || $aktif === 'absensi' ? 'is-active' : '' }}"
+                    <a class="cg-nav-link {{ $aktif === 'absensi' ? 'is-active' : '' }}"
                        href="{{ route('guru.absensi.kelas') }}"
                        aria-label="Absensi Siswa"
-                       @if(request()->routeIs('guru.absensi.*')) aria-current="page" @endif>
+                       @if($aktif === 'absensi') aria-current="page" @endif>
                         <i class="fas fa-clipboard-check" aria-hidden="true"></i>
                         <span class="cg-sidebar-label">Absensi Siswa</span>
+                    </a>
+                </li>
+                <li>
+                    <a class="cg-nav-link {{ $aktif === 'rekap' ? 'is-active' : '' }}"
+                       href="{{ route('guru.absensi.rekap') }}"
+                       aria-label="Rekap Absensi"
+                       @if($aktif === 'rekap') aria-current="page" @endif>
+                        <i class="fas fa-table" aria-hidden="true"></i>
+                        <span class="cg-sidebar-label">Rekap Absensi</span>
                     </a>
                 </li>
                 <li>

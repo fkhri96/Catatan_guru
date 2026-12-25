@@ -10,6 +10,7 @@ use App\Http\Controllers\AkunController;
 use App\Http\Controllers\KelasController;
 use App\Http\Controllers\MuridController;
 use App\Http\Controllers\AbsensiController;
+use App\Http\Controllers\RekapAbsensiController;
 use App\Http\Controllers\CatatanController;
 use App\Http\Controllers\JadwalController;
 use App\Http\Controllers\MapelController;
@@ -54,7 +55,9 @@ Route::middleware('auth')->group(function () {
 
         Route::prefix('absensi')->group(function () {
             Route::get('/', [AbsensiController::class, 'pilihKelas'])->name('guru.absensi.kelas');
-            Route::get('/{kelas}', [AbsensiController::class, 'form'])->name('guru.absensi.form');
+            Route::get('/rekap', [RekapAbsensiController::class, 'index'])->name('guru.absensi.rekap');
+            Route::get('/rekap/excel', [RekapAbsensiController::class, 'excel'])->name('guru.absensi.rekap.excel');
+            Route::get('/{kelas}', [AbsensiController::class, 'form'])->whereNumber('kelas')->name('guru.absensi.form');
             Route::post('/', [AbsensiController::class, 'store'])->name('guru.absensi.store');
         });
     });
